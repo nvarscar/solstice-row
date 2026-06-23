@@ -96,6 +96,8 @@ export async function POST(request: NextRequest) {
       id = `${baseId}-${n++}`;
     }
 
+    const manageToken = crypto.randomUUID();
+
     const newTeam = {
       id,
       name: String(name).trim(),
@@ -110,20 +112,21 @@ export async function POST(request: NextRequest) {
       notes: String(body.notes || "").trim(),
       status: "pending",
       registeredAt: new Date().toISOString(),
+      manage_token: manageToken,
     };
 
     db.prepare(`
       INSERT INTO teams
         (id, name, captain, captainEmail, captainPhone, club, members, boatM, ergM,
-         pledgePerKm, notes, status, registeredAt)
+         pledgePerKm, notes, status, registeredAt, manage_token)
       VALUES
         (@id, @name, @captain, @captainEmail, @captainPhone, @club, @members, @boatM, @ergM,
-         @pledgePerKm, @notes, @status, @registeredAt)
+         @pledgePerKm, @notes, @status, @registeredAt, @manage_token)
     `).run(newTeam);
 
     db.prepare("UPDATE meta SET value = ? WHERE key = 'lastUpdated'").run(new Date().toISOString());
 
-    return NextResponse.json({ success: true, id });
+    return NextResponse.json({ success: true, id, manageToken });
   } catch (err) {
     console.error("Registration error:", err);
     return NextResponse.json({ error: "Failed to register team" }, { status: 500 });

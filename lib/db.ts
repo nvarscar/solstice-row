@@ -16,6 +16,30 @@ export interface Team {
   notes: string;
   status: "pending" | "approved";
   registeredAt: string;
+  manage_token: string;
+}
+
+export type BoatType = "8+" | "4+" | "4x" | "2x" | "1x" | "4-" | "2-";
+export const VALID_BOAT_TYPES: BoatType[] = ["8+", "4+", "4x", "2x", "1x", "4-", "2-"];
+
+export interface TeamShift {
+  id: string;
+  team_id: string;
+  start_min: number;
+  end_min: number;
+  boat_type: BoatType;
+  created_at: string;
+}
+
+export interface ShiftSeat {
+  id: number;
+  shift_id: string;
+  seat_pos: number;
+  rower_name: string;
+}
+
+export interface TeamShiftWithSeats extends TeamShift {
+  seats: ShiftSeat[];
 }
 
 export interface TeamsData {
@@ -168,6 +192,20 @@ function initSchema(db: Database.Database): void {
       id   INTEGER PRIMARY KEY DEFAULT 1,
       data TEXT NOT NULL DEFAULT '{}'
     );
+    CREATE TABLE IF NOT EXISTS team_shifts (
+      id         TEXT PRIMARY KEY,
+      team_id    TEXT NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
+      start_min  INTEGER NOT NULL,
+      end_min    INTEGER NOT NULL,
+      boat_type  TEXT NOT NULL DEFAULT '8+',
+      created_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS shift_seats (
+      id         INTEGER PRIMARY KEY AUTOINCREMENT,
+      shift_id   TEXT NOT NULL REFERENCES team_shifts(id) ON DELETE CASCADE,
+      seat_pos   INTEGER NOT NULL,
+      rower_name TEXT NOT NULL DEFAULT ''
+    );
   `);
 
   try {
@@ -183,6 +221,9 @@ function initSchema(db: Database.Database): void {
   } catch { /* already exists */ }
   try {
     db.exec("ALTER TABLE before_after_pairs ADD COLUMN after_taken_at TEXT");
+  } catch { /* already exists */ }
+  try {
+    db.exec("ALTER TABLE teams ADD COLUMN manage_token TEXT NOT NULL DEFAULT ''");
   } catch { /* already exists */ }
 
   const insertMeta = db.prepare("INSERT OR IGNORE INTO meta (key, value) VALUES (?, ?)");
@@ -331,6 +372,62 @@ export function getAllSponsors(db: Database.Database): { tiers: SponsorTier[] } 
       sponsors: getSponsors.all(tier.id) as Sponsor[],
     })),
   };
+}
+
+export function getTeamByToken(db: Database.Database, token: string): Team | null {
+  if (!token) return null;
+  const row = db.prepare("SELECT * FROM teams WHERE manage_token = ?").get(token) as Team | undefined;
+  return row ?? null;
+}
+
+export function getShiftsForTeam(db: Database.Database, teamId: string): TeamShiftWithSeats[] {
+  const shifts = db
+    .prepare("SELECT * FROM team_shifts WHERE team_id = ? ORDER BY start_min ASC")
+    .all(teamId) as TeamShift[];
+  const getSeats = db.prepare(
+    "SELECT * FROM shift_seats WHERE shift_id = ? ORDER BY seat_pos ASC"
+  );
+  return shifts.map((shift) => ({
+    ...shift,
+    seats: getSeats.all(shift.id) as ShiftSeat[],
+  }));
+}
+
+export function upsertShift(
+  db: Database.Database,
+  shift: { id: string; team_id: string; start_min: number; end_min: number; boat_type: BoatType }
+): TeamShift {
+  const now = new Date().toISOString();
+  db.prepare(`
+    INSERT INTO team_shifts (id, team_id, start_min, end_min, boat_type, created_at)
+    VALUES (@id, @team_id, @start_min, @end_min, @boat_type, @created_at)
+    ON CONFLICT(id) DO UPDATE SET
+      start_min = excluded.start_min,
+      end_min   = excluded.end_min,
+      boat_type = excluded.boat_type
+  `).run({ ...shift, created_at: now });
+  return db.prepare("SELECT * FROM team_shifts WHERE id = ?").get(shift.id) as TeamShift;
+}
+
+export function deleteShift(db: Database.Database, shiftId: string, teamId: string): boolean {
+  const result = db
+    .prepare("DELETE FROM team_shifts WHERE id = ? AND team_id = ?")
+    .run(shiftId, teamId);
+  return result.changes > 0;
+}
+
+export function upsertSeats(
+  db: Database.Database,
+  shiftId: string,
+  seats: { seat_pos: number; rower_name: string }[]
+): void {
+  db.transaction(() => {
+    db.prepare("DELETE FROM shift_seats WHERE shift_id = ?").run(shiftId);
+    const insert = db.prepare(
+      "INSERT INTO shift_seats (shift_id, seat_pos, rower_name) VALUES (?, ?, ?)"
+    );
+    for (const s of seats) insert.run(shiftId, s.seat_pos, s.rower_name);
+  })();
 }
 
 export function saveSponsors(

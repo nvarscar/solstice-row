@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { Waves, CheckCircle, AlertCircle, Loader2, ArrowLeft } from "lucide-react";
+import { Waves, CheckCircle, AlertCircle, Loader2, ArrowLeft, Copy, ExternalLink, Check } from "lucide-react";
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 
 interface FormData {
@@ -36,6 +36,8 @@ export default function RegisterForm({ siteKey }: { siteKey: string }) {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [submittedName, setSubmittedName] = useState("");
+  const [manageToken, setManageToken] = useState("");
+  const [copied, setCopied] = useState(false);
   const [error, setError] = useState("");
   const turnstileRef = useRef<TurnstileInstance>(null);
 
@@ -69,7 +71,9 @@ export default function RegisterForm({ siteKey }: { siteKey: string }) {
         }),
       });
       if (res.ok) {
+        const d = await res.json();
         setSubmittedName(form.name);
+        setManageToken(d.manageToken ?? "");
         setSubmitted(true);
       } else {
         const d = await res.json();
@@ -107,25 +111,66 @@ export default function RegisterForm({ siteKey }: { siteKey: string }) {
 
       <main className="max-w-3xl mx-auto px-4 sm:px-6 py-12">
         {submitted ? (
-          <div className="text-center py-16">
-            <div className="flex items-center justify-center w-16 h-16 rounded-full bg-green-500/20 border border-green-500/30 mx-auto mb-6">
-              <CheckCircle className="w-8 h-8 text-green-400" />
+          <div className="py-12 max-w-xl mx-auto">
+            <div className="text-center mb-8">
+              <div className="flex items-center justify-center w-16 h-16 rounded-full bg-green-500/20 border border-green-500/30 mx-auto mb-6">
+                <CheckCircle className="w-8 h-8 text-green-400" />
+              </div>
+              <h1 className="text-white text-3xl font-bold mb-3">Registration Submitted!</h1>
+              <p className="text-forest-300 text-lg mb-2">
+                Thanks for registering{" "}
+                <span className="text-solstice-gold font-semibold">{submittedName}</span>.
+              </p>
+              <p className="text-forest-400 max-w-md mx-auto">
+                Your registration is pending review. We&apos;ll be in touch at{" "}
+                <span className="text-forest-200">{form.captainEmail}</span> to confirm your spot.
+              </p>
             </div>
-            <h1 className="text-white text-3xl font-bold mb-3">Registration Submitted!</h1>
-            <p className="text-forest-300 text-lg mb-2">
-              Thanks for registering{" "}
-              <span className="text-solstice-gold font-semibold">{submittedName}</span>.
-            </p>
-            <p className="text-forest-400 mb-8 max-w-md mx-auto">
-              Your registration is pending review by the club. We&apos;ll be in touch at{" "}
-              <span className="text-forest-200">{form.captainEmail}</span> to confirm your spot.
-            </p>
-            <a
-              href="/"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-solstice-gold text-forest-950 font-bold rounded-xl hover:bg-solstice-gold-light transition-colors"
-            >
-              Back to Main Site
-            </a>
+
+            {manageToken && (
+              <div className="card-glass rounded-2xl p-6 mb-6">
+                <h2 className="text-white font-semibold mb-1">Your Team Management Link</h2>
+                <p className="text-forest-400 text-sm mb-4">
+                  Save this link — anyone with it can manage your team&apos;s shift schedule and seat assignments.
+                </p>
+                <div className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-xl px-4 py-3 mb-4">
+                  <span className="text-forest-200 text-sm break-all flex-1 font-mono">
+                    {typeof window !== "undefined"
+                      ? `${window.location.origin}/team/${manageToken}`
+                      : `/team/${manageToken}`}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const url = `${window.location.origin}/team/${manageToken}`;
+                      navigator.clipboard.writeText(url);
+                      setCopied(true);
+                      setTimeout(() => setCopied(false), 2000);
+                    }}
+                    className="flex-shrink-0 p-2 rounded-lg bg-white/10 hover:bg-white/20 text-forest-200 hover:text-white transition-colors"
+                    title="Copy link"
+                  >
+                    {copied ? <Check className="w-4 h-4 text-green-400" /> : <Copy className="w-4 h-4" />}
+                  </button>
+                </div>
+                <a
+                  href={`/team/${manageToken}`}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-solstice-gold text-forest-950 font-bold rounded-xl hover:bg-solstice-gold-light transition-colors text-sm"
+                >
+                  <ExternalLink className="w-4 h-4" />
+                  Manage My Team
+                </a>
+              </div>
+            )}
+
+            <div className="text-center">
+              <a
+                href="/"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-white/10 hover:bg-white/20 text-white font-semibold rounded-xl transition-colors"
+              >
+                Back to Main Site
+              </a>
+            </div>
           </div>
         ) : (
           <>

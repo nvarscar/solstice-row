@@ -21,6 +21,8 @@ import {
   ChevronDown,
   Camera,
   Settings,
+  Copy,
+  ExternalLink,
 } from "lucide-react";
 import clsx from "clsx";
 import { TIER_COLORS } from "@/lib/sponsor-colors";
@@ -40,6 +42,7 @@ interface Team {
   notes: string;
   status: "pending" | "approved";
   registeredAt: string;
+  manage_token?: string;
 }
 
 interface TeamsData {
@@ -190,6 +193,12 @@ function TeamEditCard({
 }) {
   const [membersDraft, setMembersDraft] = useState<string | null>(null);
   const [pledgeDraft, setPledgeDraft] = useState<string | null>(null);
+  const [linkCopied, setLinkCopied] = useState(false);
+
+  const manageUrl = team.manage_token
+    ? (typeof window !== "undefined" ? window.location.origin : "") + `/team/${team.manage_token}`
+    : null;
+
   return (
     <div className="card-glass rounded-2xl p-5 space-y-4">
       <div className="flex items-start justify-between gap-2 flex-wrap">
@@ -257,6 +266,43 @@ function TeamEditCard({
           )}
         </div>
       </div>
+
+      {manageUrl ? (
+        <div className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-xl px-3 py-2">
+          <span className="text-xs text-forest-400 flex-shrink-0">Manage link:</span>
+          <a
+            href={manageUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-forest-300 text-xs font-mono truncate flex-1 hover:text-white transition-colors"
+          >
+            {manageUrl}
+          </a>
+          <button
+            type="button"
+            onClick={() => {
+              navigator.clipboard.writeText(manageUrl);
+              setLinkCopied(true);
+              setTimeout(() => setLinkCopied(false), 2000);
+            }}
+            className="flex-shrink-0 p-1.5 rounded-lg hover:bg-white/10 text-forest-400 hover:text-white transition-colors"
+            title="Copy management link"
+          >
+            {linkCopied ? <Check className="w-3.5 h-3.5 text-green-400" /> : <Copy className="w-3.5 h-3.5" />}
+          </button>
+          <a
+            href={manageUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex-shrink-0 p-1.5 rounded-lg hover:bg-white/10 text-forest-400 hover:text-white transition-colors"
+            title="Open management page"
+          >
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
+        </div>
+      ) : (
+        <p className="text-forest-600 text-xs">No management token — registered before this feature.</p>
+      )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <Field
