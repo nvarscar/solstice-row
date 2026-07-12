@@ -163,13 +163,20 @@ export default function ShiftTimeline({
             ns = Math.max(eventStart, Math.min(eventEnd - dur, ns));
             ne = ns + dur;
 
-            // Overlap clamp — push in direction of travel
+            // Overlap clamp — push in direction of travel; if that push gets
+            // clamped back into overlap by an event boundary, push the other way instead
             const colliders = others.filter(o => o.start_min < ne && o.end_min > ns);
             if (colliders.length > 0) {
+              const collideEnd = Math.max(...colliders.map(o => o.end_min));
+              const collideStart = Math.min(...colliders.map(o => o.start_min));
+              const pushDown = Math.min(eventEnd - dur, collideEnd);
+              const pushUp = Math.max(eventStart, collideStart - dur);
+              const overlaps = (v: number) => colliders.some(o => o.start_min < v + dur && o.end_min > v);
+
               if (rawDeltaMin >= 0) {
-                ns = Math.min(eventEnd - dur, Math.max(...colliders.map(o => o.end_min)));
+                ns = !overlaps(pushDown) ? pushDown : pushUp;
               } else {
-                ns = Math.max(eventStart, Math.min(...colliders.map(o => o.start_min)) - dur);
+                ns = !overlaps(pushUp) ? pushUp : pushDown;
               }
               ne = ns + dur;
             }
