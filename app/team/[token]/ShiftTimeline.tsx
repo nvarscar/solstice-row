@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useCallback, useId, useEffect, useState } from "react";
-import { Plus, LayoutGrid, Trash2 } from "lucide-react";
+import { Plus, LayoutGrid, Trash2, X } from "lucide-react";
 import type { TeamShiftWithSeats } from "@/lib/db";
 
 const SNAP = 15;
@@ -114,6 +114,7 @@ export default function ShiftTimeline({
   const pendingCreateRef = useRef(new Set<string>());
 
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [noRoomMsg, setNoRoomMsg] = useState(false);
 
   async function doDelete(shift: TeamShiftWithSeats) {
     await fetch(`/api/team/${token}/shifts/${shift.id}`, { method: "DELETE" });
@@ -267,9 +268,13 @@ export default function ShiftTimeline({
 
   async function addShift() {
     const lastEnd = shiftsRef.current.length > 0 ? Math.max(...shiftsRef.current.map((s) => s.end_min)) : eventStart;
-    const start = Math.min(lastEnd, eventEnd - SNAP);
+    if (lastEnd >= eventEnd) {
+      setNoRoomMsg(true);
+      setTimeout(() => setNoRoomMsg(false), 2500);
+      return;
+    }
+    const start = lastEnd;
     const end = Math.min(start + 120, eventEnd);
-    if (start >= eventEnd) return;
     const id = `${idPrefix}-${Date.now()}`;
     const res = await fetch(`/api/team/${token}/shifts`, {
       method: "POST",
@@ -363,28 +368,39 @@ export default function ShiftTimeline({
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center gap-2 flex-wrap">
-        <button
-          onClick={addShift}
-          className="flex items-center gap-1.5 px-3 py-1.5 bg-white/10 hover:bg-white/20 text-forest-200 text-xs rounded-lg transition-colors"
-        >
-          <Plus className="w-3.5 h-3.5" />
-          Add Shift
-        </button>
-        <button
-          onClick={applyDefault}
-          className="flex items-center gap-1.5 px-3 py-1.5 bg-white/10 hover:bg-white/20 text-forest-200 text-xs rounded-lg transition-colors"
-        >
-          <LayoutGrid className="w-3.5 h-3.5" />
-          Apply 2h Default
-        </button>
-        <button
-          onClick={deleteAllShifts}
-          className="flex items-center gap-1.5 px-3 py-1.5 bg-white/10 hover:bg-red-500/30 text-forest-200 hover:text-red-200 text-xs rounded-lg transition-colors"
-        >
-          <Trash2 className="w-3.5 h-3.5" />
-          Delete All Shifts
-        </button>
+      <div className="relative">
+        <div className="flex items-center gap-2 flex-wrap">
+          <button
+            onClick={addShift}
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-white/10 hover:bg-white/20 text-forest-200 text-xs rounded-lg transition-colors"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            Add Shift
+          </button>
+          <button
+            onClick={applyDefault}
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-white/10 hover:bg-white/20 text-forest-200 text-xs rounded-lg transition-colors"
+          >
+            <LayoutGrid className="w-3.5 h-3.5" />
+            Apply 2h Default
+          </button>
+          <button
+            onClick={deleteAllShifts}
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-white/10 hover:bg-red-500/30 text-forest-200 hover:text-red-200 text-xs rounded-lg transition-colors"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+            Delete All Shifts
+          </button>
+        </div>
+
+        {noRoomMsg && (
+          <div className="absolute left-0 top-full mt-1.5 z-10 flex items-center gap-2 px-3 py-1.5 bg-red-500/20 border border-red-500/40 text-red-200 text-xs rounded-lg whitespace-nowrap shadow-lg">
+            No available slots left in the day
+            <button onClick={() => setNoRoomMsg(false)} className="hover:text-white transition-colors">
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
       </div>
 
       <div
