@@ -195,9 +195,9 @@ function TeamEditCard({
   const [pledgeDraft, setPledgeDraft] = useState<string | null>(null);
   const [linkCopied, setLinkCopied] = useState(false);
 
-  const manageUrl = team.manage_token
-    ? (typeof window !== "undefined" ? window.location.origin : "") + `/team/${team.manage_token}`
-    : null;
+  const [origin, setOrigin] = useState("");
+  useEffect(() => { setOrigin(window.location.origin); }, []);
+  const manageUrl = team.manage_token ? `${origin}/team/${team.manage_token}` : null;
 
   return (
     <div className="card-glass rounded-2xl p-5 space-y-4">

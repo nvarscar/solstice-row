@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Waves, Copy, Check, FileDown } from "lucide-react";
 import type { Team, EventConfig, TeamShiftWithSeats } from "@/lib/db";
 import ShiftTimeline from "./ShiftTimeline";
@@ -66,13 +66,21 @@ export default function ManagePage({ token, team, eventConfig, initialShifts }: 
   const eventStart = parseEventTime(eventConfig.sunriseTime);
   const eventEnd = parseEventTime(eventConfig.sunsetTime);
 
-  const manageUrl = typeof window !== "undefined"
-    ? `${window.location.origin}/team/${token}`
-    : `/team/${token}`;
+  const [manageUrl, setManageUrl] = useState(`/team/${token}`);
+  useEffect(() => {
+    setManageUrl(`${window.location.origin}/team/${token}`);
+  }, [token]);
 
   function handleShiftSaved(updated: TeamShiftWithSeats) {
     setShifts((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
     setActiveShift(updated);
+  }
+
+  function handleShiftTimeChange(startMin: number, endMin: number) {
+    if (!activeShift) return;
+    const updated = { ...activeShift, start_min: startMin, end_min: endMin };
+    setActiveShift(updated);
+    setShifts((prev) => prev.map((s) => (s.id === activeShift.id ? updated : s)));
   }
 
   function handleShiftsChange(newShifts: TeamShiftWithSeats[]) {
@@ -97,22 +105,21 @@ export default function ManagePage({ token, team, eventConfig, initialShifts }: 
     doc.setFontSize(10);
     doc.text(`${eventConfig.name} · ${eventConfig.date}`, 14, 23);
 
-    const head = [["#", "Time", "Boat", "Bow", "2", "3", "4", "5", "6", "7", "Stroke", "Cox"]];
+    const head = [["#", "Time", "Boat", "Crew (Bow → Stroke)"]];
     const body = populatedShifts.map((s, i) => {
       const { rowers, cox } = BOAT_ROWERS[s.boat_type] ?? { rowers: 8, cox: true };
       const getName = (pos: number) =>
         s.seats.find((seat) => seat.seat_pos === pos)?.rower_name ?? "";
-      const rowCells: string[] = [
-        String(i + 1),
-        `${fmtTime(s.start_min)} – ${fmtTime(s.end_min)}`,
-        s.boat_type,
+      const labels = [
+        ...Array.from({ length: rowers }, (_, p) =>
+          p === 0 ? "Bow" : p === rowers - 1 ? "Stroke" : String(p + 1)
+        ),
+        ...(cox ? ["Cox"] : []),
       ];
-      for (let p = 0; p < 8; p++) {
-        if (p < rowers) rowCells.push(getName(p));
-        else rowCells.push("—");
-      }
-      rowCells.push(cox ? getName(rowers) : "—");
-      return rowCells;
+      const crew = labels
+        .map((lbl, p) => `${lbl}: ${getName(p) || "—"}`)
+        .join("\n");
+      return [String(i + 1), `${fmtTime(s.start_min)} – ${fmtTime(s.end_min)}`, s.boat_type, crew];
     });
 
     autoTable(doc, {
@@ -184,8 +191,11 @@ export default function ManagePage({ token, team, eventConfig, initialShifts }: 
                 key={activeShift.id}
                 shift={activeShift}
                 token={token}
+                eventStart={eventStart}
+                eventEnd={eventEnd}
                 onClose={() => setActiveShift(null)}
                 onSaved={handleShiftSaved}
+                onTimeChange={handleShiftTimeChange}
               />
             </div>
           ) : (
@@ -212,15 +222,10 @@ export default function ManagePage({ token, team, eventConfig, initialShifts }: 
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-white/10">
-                    <th className="text-left py-2 px-3 text-forest-400 font-medium text-xs">#</th>
-                    <th className="text-left py-2 px-3 text-forest-400 font-medium text-xs">Time</th>
+                    <th className="text-left py-2 px-3 text-forest-400 font-medium text-xs w-6">#</th>
+                    <th className="text-left py-2 px-3 text-forest-400 font-medium text-xs whitespace-nowrap">Time</th>
                     <th className="text-left py-2 px-3 text-forest-400 font-medium text-xs">Boat</th>
-                    {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
-                      <th key={i} className="text-left py-2 px-2 text-forest-400 font-medium text-xs">
-                        {i === 0 ? "Bow" : i === 7 ? "Str." : String(i + 1)}
-                      </th>
-                    ))}
-                    <th className="text-left py-2 px-2 text-forest-400 font-medium text-xs">Cox</th>
+                    <th className="text-left py-2 px-3 text-forest-400 font-medium text-xs">Crew (Bow → Stroke)</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -234,22 +239,29 @@ export default function ManagePage({ token, team, eventConfig, initialShifts }: 
                         className="border-b border-white/5 hover:bg-white/5 cursor-pointer"
                         onClick={() => setActiveShift(s)}
                       >
-                        <td className="py-2 px-3 text-forest-400 text-xs">{i + 1}</td>
-                        <td className="py-2 px-3 text-forest-200 text-xs whitespace-nowrap">
+                        <td className="py-2 px-3 text-forest-400 text-xs align-top">{i + 1}</td>
+                        <td className="py-2 px-3 text-forest-200 text-xs whitespace-nowrap align-top">
                           {fmtTime(s.start_min)} – {fmtTime(s.end_min)}
                         </td>
-                        <td className="py-2 px-3 text-solstice-gold text-xs font-mono">{s.boat_type}</td>
-                        {[0, 1, 2, 3, 4, 5, 6, 7].map((pos) => (
-                          <td key={pos} className="py-2 px-2 text-white text-xs">
-                            {pos < rowers ? getName(pos) : <span className="text-forest-600">—</span>}
-                          </td>
-                        ))}
-                        <td className="py-2 px-2 text-xs">
-                          {cox ? (
-                            <span className="text-white">{getName(rowers)}</span>
-                          ) : (
-                            <span className="text-forest-600">—</span>
-                          )}
+                        <td className="py-2 px-3 text-solstice-gold text-xs font-mono align-top">{s.boat_type}</td>
+                        <td className="py-2 px-3 align-top">
+                          <ol className="space-y-0.5">
+                            {Array.from({ length: rowers }, (_, p) => {
+                              const lbl = p === 0 ? "Bow" : p === rowers - 1 ? "Stroke" : String(p + 1);
+                              return (
+                                <li key={p} className="flex items-baseline gap-1.5 text-xs">
+                                  <span className="text-forest-500 w-10 flex-shrink-0 text-right">{lbl}</span>
+                                  <span className="text-white">{getName(p) || <span className="text-forest-600">—</span>}</span>
+                                </li>
+                              );
+                            })}
+                            {cox && (
+                              <li className="flex items-baseline gap-1.5 text-xs">
+                                <span className="text-solstice-gold/70 w-10 flex-shrink-0 text-right">Cox</span>
+                                <span className="text-solstice-gold">{getName(rowers) || <span className="text-forest-600">—</span>}</span>
+                              </li>
+                            )}
+                          </ol>
                         </td>
                       </tr>
                     );
