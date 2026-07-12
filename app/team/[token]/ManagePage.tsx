@@ -70,7 +70,29 @@ export default function ManagePage({ token, team, eventConfig, initialShifts }: 
       const row = rowRef.current;
       const timelineBox = document.getElementById("shift-timeline-container");
       if (!row || !timelineBox) return;
-      setEditorTopOffset(timelineBox.getBoundingClientRect().top - row.getBoundingClientRect().top);
+      const rowRect = row.getBoundingClientRect();
+
+      // Default: align with the top of the timeline (used before any shift is selected).
+      let desiredTop = timelineBox.getBoundingClientRect().top - rowRect.top;
+
+      if (activeShift) {
+        const shiftEl = document.getElementById(`shift-block-${activeShift.id}`);
+        if (shiftEl) {
+          desiredTop = shiftEl.getBoundingClientRect().top - rowRect.top;
+        }
+
+        // Clamp so the panel stays fully within the current viewport instead of
+        // always jumping to the top of the page.
+        const panelEl = document.getElementById("shift-editor-panel");
+        const panelHeight = panelEl?.getBoundingClientRect().height ?? 0;
+        const margin = 16;
+        const viewportTop = rowRect.top + desiredTop;
+        const maxViewportTop = Math.max(margin, window.innerHeight - panelHeight - margin);
+        const clampedViewportTop = Math.min(Math.max(viewportTop, margin), maxViewportTop);
+        desiredTop += clampedViewportTop - viewportTop;
+      }
+
+      setEditorTopOffset(Math.max(0, desiredTop));
     }
     recalc();
     window.addEventListener("resize", recalc);
