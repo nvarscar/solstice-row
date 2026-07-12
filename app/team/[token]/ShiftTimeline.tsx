@@ -12,16 +12,6 @@ const LABEL_W = 60;
 const BLOCK_W = TIMELINE_W - LABEL_W - 16;
 const HANDLE_H = 10;
 
-function parseEventTime(t: string): number {
-  const m = t.match(/^(\d+):(\d+)\s*(AM|PM)$/i);
-  if (!m) return 0;
-  let h = parseInt(m[1]);
-  const min = parseInt(m[2]);
-  if (m[3].toUpperCase() === "PM" && h !== 12) h += 12;
-  if (m[3].toUpperCase() === "AM" && h === 12) h = 0;
-  return h * 60 + min;
-}
-
 function fmtTime(minutes: number): string {
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
@@ -141,10 +131,6 @@ export default function ShiftTimeline({
     return (m - eventStart) * PX_PER_MIN;
   }
 
-  function pxToMin(px: number) {
-    return snap(px / PX_PER_MIN + eventStart);
-  }
-
   const onMouseMove = useCallback(
     (e: MouseEvent) => {
       const ds = dragState.current;
@@ -211,13 +197,16 @@ export default function ShiftTimeline({
     [onShiftsChange, eventStart, eventEnd]
   );
 
+  const onMouseUpRef = useRef<() => void>(() => {});
+  const stableMouseUp = useCallback(() => { onMouseUpRef.current(); }, []);
+
   const onMouseUp = useCallback(
     async () => {
       const ds = dragState.current;
       dragState.current = null;
       setDraggingId(null);
       document.removeEventListener("mousemove", onMouseMove);
-      document.removeEventListener("mouseup", onMouseUp);
+      document.removeEventListener("mouseup", stableMouseUp);
       if (!ds) return;
       const s = shiftsRef.current.find((sh) => sh.id === ds.shiftId);
       if (!s) return;
@@ -260,8 +249,12 @@ export default function ShiftTimeline({
         }
       }
     },
-    [onMouseMove, token]
+    [onMouseMove, token, stableMouseUp]
   );
+
+  useEffect(() => {
+    onMouseUpRef.current = onMouseUp;
+  }, [onMouseUp]);
 
   function startDrag(
     e: React.MouseEvent,
@@ -282,7 +275,7 @@ export default function ShiftTimeline({
     };
     setDraggingId(shift.id);
     document.addEventListener("mousemove", onMouseMove);
-    document.addEventListener("mouseup", onMouseUp);
+    document.addEventListener("mouseup", stableMouseUp);
   }
 
   async function addShift() {
@@ -336,7 +329,7 @@ export default function ShiftTimeline({
     };
     setDraggingId(id);
     document.addEventListener("mousemove", onMouseMove);
-    document.addEventListener("mouseup", onMouseUp);
+    document.addEventListener("mouseup", stableMouseUp);
   }
 
   async function applyDefault() {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useLayoutEffect } from "react";
+import Link from "next/link";
 import { Waves, Copy, Check, FileDown } from "lucide-react";
 import type { Team, EventConfig, TeamShiftWithSeats } from "@/lib/db";
 import ShiftTimeline, { SHIFT_STROKE_COLORS } from "./ShiftTimeline";
@@ -32,15 +33,6 @@ function fmtTime(minutes: number): string {
   return `${h12}:${String(m).padStart(2, "0")} ${ampm}`;
 }
 
-const SEAT_LABELS: Record<string, (pos: number, rowers: number, cox: boolean) => string> = {
-  default: (pos, rowers, cox) => {
-    if (cox && pos === rowers) return "Cox";
-    if (pos === 0) return "Bow";
-    if (pos === rowers - 1) return "Stroke";
-    return String(pos + 1);
-  },
-};
-
 const BOAT_ROWERS: Record<string, { rowers: number; cox: boolean }> = {
   "8+": { rowers: 8, cox: true },
   "4+": { rowers: 4, cox: true },
@@ -50,14 +42,6 @@ const BOAT_ROWERS: Record<string, { rowers: number; cox: boolean }> = {
   "4-": { rowers: 4, cox: false },
   "2-": { rowers: 2, cox: false },
 };
-
-function getSeatLabel(pos: number, boatType: string): string {
-  const cfg = BOAT_ROWERS[boatType] ?? { rowers: 8, cox: true };
-  if (cfg.cox && pos === cfg.rowers) return "Cox";
-  if (pos === 0) return "Bow";
-  if (pos === cfg.rowers - 1) return "Stroke";
-  return String(pos + 1);
-}
 
 export default function ManagePage({ token, team, eventConfig, initialShifts }: ManagePageProps) {
   const [shifts, setShifts] = useState<TeamShiftWithSeats[]>(initialShifts);
@@ -156,12 +140,12 @@ export default function ManagePage({ token, team, eventConfig, initialShifts }: 
     <div className="min-h-screen admin-bg">
       <header className="border-b border-white/10 px-4 sm:px-6 py-4">
         <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
-          <a href="/" className="flex items-center gap-2 group">
+          <Link href="/" className="flex items-center gap-2 group">
             <Waves className="w-5 h-5 text-solstice-gold" />
             <span className="font-bold text-white text-lg tracking-tight">
               Solstice<span className="text-solstice-gold">Row</span>
             </span>
-          </a>
+          </Link>
           <div className="flex items-center gap-2 min-w-0">
             <span className="text-forest-300 text-sm truncate hidden sm:block font-mono">
               {manageUrl}

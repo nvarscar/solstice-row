@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Trophy,
@@ -558,6 +559,42 @@ function ScheduleItemCard({
   );
 }
 
+function SaveBtn({
+  label,
+  dirty,
+  saving,
+  onClick,
+}: {
+  label: string;
+  dirty: boolean;
+  saving: boolean;
+  onClick: () => void;
+}) {
+  if (!dirty) return null;
+  return (
+    <button
+      onClick={onClick}
+      disabled={saving}
+      className="flex items-center gap-1.5 px-4 py-2 bg-solstice-gold text-forest-950 rounded-lg text-sm font-bold hover:bg-solstice-gold-light disabled:opacity-50 transition-colors"
+    >
+      {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+      {label}
+    </button>
+  );
+}
+
+function ReloadBtn({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      onClick={onClick}
+      className="flex items-center gap-1.5 px-3 py-2 card-glass rounded-lg text-forest-200 text-sm hover:bg-white/10 transition-colors"
+    >
+      <RefreshCw className="w-4 h-4" />
+      Reload
+    </button>
+  );
+}
+
 export default function DashboardPage() {
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("leaderboard");
@@ -1032,27 +1069,6 @@ export default function DashboardPage() {
     ? teamsData.teams.filter((t) => t.status === "pending")
     : [];
 
-  const SaveBtn = ({ label }: { label: string }) => dirtyTeamIds.size > 0 ? (
-    <button
-      onClick={saveAllDirty}
-      disabled={saving}
-      className="flex items-center gap-1.5 px-4 py-2 bg-solstice-gold text-forest-950 rounded-lg text-sm font-bold hover:bg-solstice-gold-light disabled:opacity-50 transition-colors"
-    >
-      {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-      {label}
-    </button>
-  ) : null;
-
-  const ReloadBtn = () => (
-    <button
-      onClick={loadTeams}
-      className="flex items-center gap-1.5 px-3 py-2 card-glass rounded-lg text-forest-200 text-sm hover:bg-white/10 transition-colors"
-    >
-      <RefreshCw className="w-4 h-4" />
-      Reload
-    </button>
-  );
-
   return (
     <div className="min-h-screen admin-bg">
       {/* Header */}
@@ -1066,12 +1082,12 @@ export default function DashboardPage() {
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <a
+            <Link
               href="/"
               className="text-forest-300 text-sm hover:text-white transition-colors hidden sm:block"
             >
               View Site →
-            </a>
+            </Link>
             <button
               onClick={handleLogout}
               className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-forest-200 text-sm transition-colors"
@@ -1154,8 +1170,8 @@ export default function DashboardPage() {
                   </div>
                 </div>
                 <div className="flex gap-2">
-                  <ReloadBtn />
-                  <SaveBtn label="Save &amp; Publish" />
+                  <ReloadBtn onClick={loadTeams} />
+                  <SaveBtn label="Save & Publish" dirty={dirtyTeamIds.size > 0} saving={saving} onClick={saveAllDirty} />
                 </div>
               </div>
             </div>
@@ -1282,8 +1298,8 @@ export default function DashboardPage() {
             <div className="flex items-center justify-between">
               <h2 className="text-white text-xl font-bold">Team Registrations</h2>
               <div className="flex gap-2">
-                <ReloadBtn />
-                <SaveBtn label="Save Changes" />
+                <ReloadBtn onClick={loadTeams} />
+                <SaveBtn label="Save Changes" dirty={dirtyTeamIds.size > 0} saving={saving} onClick={saveAllDirty} />
               </div>
             </div>
 

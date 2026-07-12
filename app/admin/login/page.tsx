@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
 
@@ -95,9 +96,9 @@ function LoginForm() {
           Initial password is printed in Docker container logs on first run.
         </p>
         <p className="text-center mt-2">
-          <a href="/" className="text-forest-400 text-xs hover:text-forest-200 transition-colors">
+          <Link href="/" className="text-forest-400 text-xs hover:text-forest-200 transition-colors">
             ← Back to website
-          </a>
+          </Link>
         </p>
       </div>
     </div>

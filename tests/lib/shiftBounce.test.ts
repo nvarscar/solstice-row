@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { computeMovePositions, type ShiftSlot } from "./shiftBounce";
+import { computeMovePositions, type ShiftSlot } from "@/lib/shiftBounce";
 
 const EVENT_START = 0;
 const EVENT_END = 24 * 60;
@@ -104,7 +104,10 @@ describe("computeMovePositions", () => {
     });
     expect(pos(overrides, "A")).toEqual({ start_min: 180, end_min: 240 });
     expect(pos(overrides, "B")).toEqual({ start_min: 60, end_min: 180 });
-    assertNoOverlaps([pos(overrides, "A") as ShiftSlot & { id: string }, { id: "B", ...pos(overrides, "B") }].map((s, i) => ({ id: i === 0 ? "A" : "B", ...s })));
+    assertNoOverlaps([
+      { id: "A", ...pos(overrides, "A") },
+      { id: "B", ...pos(overrides, "B") },
+    ]);
   });
 
   it("pushes a displaced 'below' neighbor backward (earlier), not further down (regression)", () => {

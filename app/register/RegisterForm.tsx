@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
+import Link from "next/link";
 import { Waves, CheckCircle, AlertCircle, Loader2, ArrowLeft, Copy, ExternalLink, Check } from "lucide-react";
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 
@@ -93,19 +94,19 @@ export default function RegisterForm({ siteKey }: { siteKey: string }) {
     <div className="min-h-screen admin-bg">
       <header className="border-b border-white/10 px-4 sm:px-6 py-4">
         <div className="max-w-3xl mx-auto flex items-center justify-between">
-          <a href="/" className="flex items-center gap-2 group">
+          <Link href="/" className="flex items-center gap-2 group">
             <Waves className="w-5 h-5 text-solstice-gold group-hover:text-solstice-gold-light transition-colors" />
             <span className="font-bold text-white text-lg tracking-tight">
               Solstice<span className="text-solstice-gold">Row</span>
             </span>
-          </a>
-          <a
+          </Link>
+          <Link
             href="/"
             className="flex items-center gap-1.5 text-forest-300 text-sm hover:text-white transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to site
-          </a>
+          </Link>
         </div>
       </header>
 
@@ -164,12 +165,12 @@ export default function RegisterForm({ siteKey }: { siteKey: string }) {
             )}
 
             <div className="text-center">
-              <a
+              <Link
                 href="/"
                 className="inline-flex items-center gap-2 px-6 py-3 bg-white/10 hover:bg-white/20 text-white font-semibold rounded-xl transition-colors"
               >
                 Back to Main Site
-              </a>
+              </Link>
             </div>
           </div>
         ) : (

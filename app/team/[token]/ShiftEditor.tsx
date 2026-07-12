@@ -15,16 +15,6 @@ const BOAT_TYPES: { value: BoatType; label: string }[] = [
   { value: "2-", label: "Coxless Pair (2-)" },
 ];
 
-function fmtTime(minutes: number): string {
-  const h = Math.floor(minutes / 60);
-  const m = minutes % 60;
-  const ampm = h >= 12 ? "PM" : "AM";
-  const h12 = h % 12 === 0 ? 12 : h % 12;
-  return `${h12}:${String(m).padStart(2, "0")} ${ampm}`;
-}
-
-const SNAP = 15;
-
 function minsToTimeStr(m: number): string {
   const h = Math.floor(m / 60) % 24;
   const min = m % 60;
@@ -35,10 +25,6 @@ function timeStrToMins(t: string): number {
   if (!t) return 0;
   const [h, m] = t.split(":").map(Number);
   return (h || 0) * 60 + (m || 0);
-}
-
-function snapClamp(val: number, lo: number, hi: number): number {
-  return Math.max(lo, Math.min(hi, Math.round(val / SNAP) * SNAP));
 }
 
 interface ShiftEditorProps {

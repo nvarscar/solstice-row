@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, Waves } from "lucide-react";
 
@@ -43,12 +44,12 @@ export default function Nav({ registrationOpen, photosEnabled = false }: NavProp
       }`}
     >
       <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-        <a href="/" className="flex items-center gap-2 group">
+        <Link href="/" className="flex items-center gap-2 group">
           <Waves className="w-6 h-6 text-solstice-gold group-hover:text-solstice-dawn transition-colors" />
           <span className="font-bold text-white text-lg tracking-tight">
             Solstice<span className="text-solstice-gold">Row</span>
           </span>
-        </a>
+        </Link>
 
         <ul className="hidden md:flex items-center gap-6">
           {links.filter((l) => l.label !== "Photos" || photosEnabled).map((l) => (
