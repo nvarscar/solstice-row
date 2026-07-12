@@ -53,6 +53,15 @@ function smartSnap(v: number, extraPoints: number[]): number {
   return best;
 }
 
+export const SHIFT_STROKE_COLORS = [
+  "#60a5fa", // blue-400
+  "#c084fc", // purple-400
+  "#2dd4bf", // teal-400
+  "#fb923c", // orange-400
+  "#f472b6", // pink-400
+  "#818cf8", // indigo-400
+];
+
 const SHIFT_COLORS = [
   "bg-blue-500/30 border-blue-400/50 text-blue-200",
   "bg-purple-500/30 border-purple-400/50 text-purple-200",
@@ -298,6 +307,13 @@ export default function ShiftTimeline({
   }
 
   async function applyDefault() {
+    if (shiftsRef.current.length > 0) {
+      const hasRowers = shiftsRef.current.some((s) => s.seats.some((seat) => seat.rower_name.trim()));
+      const msg = hasRowers
+        ? "This will delete ALL existing shifts, including rower assignments, and replace them with a default 2h schedule. This cannot be undone. Continue?"
+        : "This will delete all existing shifts and replace them with a default 2h schedule. Continue?";
+      if (!confirm(msg)) return;
+    }
     for (const s of shifts) {
       await fetch(`/api/team/${token}/shifts/${s.id}`, { method: "DELETE" });
     }
@@ -321,6 +337,19 @@ export default function ShiftTimeline({
     onShiftsChange(newShifts);
   }
 
+  async function deleteAllShifts() {
+    if (shiftsRef.current.length === 0) return;
+    const hasRowers = shiftsRef.current.some((s) => s.seats.some((seat) => seat.rower_name.trim()));
+    const msg = hasRowers
+      ? "This will delete ALL existing shifts, including rower assignments. This cannot be undone. Continue?"
+      : "This will delete all existing shifts. Continue?";
+    if (!confirm(msg)) return;
+    for (const s of shiftsRef.current) {
+      await fetch(`/api/team/${token}/shifts/${s.id}`, { method: "DELETE" });
+    }
+    onShiftsChange([]);
+  }
+
   const hourMarks: number[] = [];
   const start30 = Math.ceil(eventStart / 30) * 30;
   for (let m = start30; m <= eventEnd; m += 30) hourMarks.push(m);
@@ -342,10 +371,18 @@ export default function ShiftTimeline({
           <LayoutGrid className="w-3.5 h-3.5" />
           Apply 2h Default
         </button>
+        <button
+          onClick={deleteAllShifts}
+          className="flex items-center gap-1.5 px-3 py-1.5 bg-white/10 hover:bg-red-500/30 text-forest-200 hover:text-red-200 text-xs rounded-lg transition-colors"
+        >
+          <Trash2 className="w-3.5 h-3.5" />
+          Delete All Shifts
+        </button>
       </div>
 
       <div
         ref={containerRef}
+        id="shift-timeline-container"
         className="relative select-none overflow-hidden rounded-xl border border-white/10 bg-white/5 cursor-crosshair"
         style={{ width: TIMELINE_W, height: totalPx }}
         onMouseDown={handleContainerMouseDown}
@@ -388,6 +425,7 @@ export default function ShiftTimeline({
           return (
             <div
               key={shift.id}
+              id={`shift-block-${shift.id}`}
               className={`group absolute border rounded-lg overflow-hidden ${isConfirming ? "cursor-default" : "cursor-move"} ${colorClass}`}
               style={{
                 left: LABEL_W,

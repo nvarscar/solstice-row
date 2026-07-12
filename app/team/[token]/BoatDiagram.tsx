@@ -13,7 +13,7 @@ interface BoatDiagramProps {
   onChange: (seats: SeatConfig[]) => void;
 }
 
-const BOAT_CONFIG: Record<BoatType, { rowers: number; cox: boolean; label: string }> = {
+export const BOAT_CONFIG: Record<BoatType, { rowers: number; cox: boolean; label: string }> = {
   "8+": { rowers: 8, cox: true,  label: "Eight (8+)" },
   "4+": { rowers: 4, cox: true,  label: "Coxed Four (4+)" },
   "4x": { rowers: 4, cox: false, label: "Quad (4x)" },

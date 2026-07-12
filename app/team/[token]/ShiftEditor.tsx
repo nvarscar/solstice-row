@@ -3,7 +3,7 @@
 import { useState, useCallback, useEffect } from "react";
 import { X, Save, Loader2, Check } from "lucide-react";
 import type { TeamShiftWithSeats, BoatType } from "@/lib/db";
-import BoatDiagram, { SeatConfig } from "./BoatDiagram";
+import BoatDiagram, { SeatConfig, BOAT_CONFIG } from "./BoatDiagram";
 
 const BOAT_TYPES: { value: BoatType; label: string }[] = [
   { value: "8+", label: "Eight (8+)" },
@@ -82,6 +82,9 @@ export default function ShiftEditor({ shift, token, eventStart, eventEnd, onClos
 
   const handleBoatChange = useCallback((bt: BoatType) => {
     setBoatType(bt);
+    const { rowers, cox } = BOAT_CONFIG[bt];
+    const maxPos = cox ? rowers : rowers - 1;
+    setSeats((prev) => prev.filter((s) => s.seat_pos <= maxPos));
     setSaved(false);
   }, []);
 

@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useLayoutEffect } from "react";
 import { Waves, Copy, Check, FileDown } from "lucide-react";
 import type { Team, EventConfig, TeamShiftWithSeats } from "@/lib/db";
-import ShiftTimeline from "./ShiftTimeline";
+import ShiftTimeline, { SHIFT_STROKE_COLORS } from "./ShiftTimeline";
 import ShiftEditor from "./ShiftEditor";
+import ShiftConnector from "./ShiftConnector";
 
 interface ManagePageProps {
   token: string;
@@ -71,6 +72,24 @@ export default function ManagePage({ token, team, eventConfig, initialShifts }: 
     setManageUrl(`${window.location.origin}/team/${token}`);
   }, [token]);
 
+  const rowRef = useRef<HTMLDivElement>(null);
+  const [isMobile, setIsMobile] = useState(false);
+  const [editorTopOffset, setEditorTopOffset] = useState(0);
+  useLayoutEffect(() => {
+    function recalc() {
+      const mobile = window.innerWidth < 640;
+      setIsMobile(mobile);
+      if (mobile) { setEditorTopOffset(0); return; }
+      const row = rowRef.current;
+      const timelineBox = document.getElementById("shift-timeline-container");
+      if (!row || !timelineBox) return;
+      setEditorTopOffset(timelineBox.getBoundingClientRect().top - row.getBoundingClientRect().top);
+    }
+    recalc();
+    window.addEventListener("resize", recalc);
+    return () => window.removeEventListener("resize", recalc);
+  });
+
   function handleShiftSaved(updated: TeamShiftWithSeats) {
     setShifts((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
     setActiveShift(updated);
@@ -87,7 +106,7 @@ export default function ManagePage({ token, team, eventConfig, initialShifts }: 
     setShifts(newShifts);
     if (activeShift) {
       const updated = newShifts.find((s) => s.id === activeShift.id);
-      if (updated) setActiveShift(updated);
+      setActiveShift(updated ?? null);
     }
   }
 
@@ -170,7 +189,7 @@ export default function ManagePage({ token, team, eventConfig, initialShifts }: 
           </p>
         </div>
 
-        <div className="flex gap-6 items-start">
+        <div ref={rowRef} className="relative flex gap-6 items-start">
           {/* Timeline */}
           <div className="flex-shrink-0">
             <h2 className="text-white font-semibold mb-3 text-sm">Shift Schedule</h2>
@@ -184,9 +203,58 @@ export default function ManagePage({ token, team, eventConfig, initialShifts }: 
             />
           </div>
 
-          {/* Shift editor side panel */}
-          {activeShift ? (
-            <div className="flex-1 card-glass rounded-2xl overflow-hidden" style={{ minWidth: 280, maxWidth: 420 }}>
+          {/* Shift editor side panel (desktop only — mobile uses a bottom-sheet overlay) */}
+          {!isMobile && (
+            activeShift ? (
+              <div
+                id="shift-editor-panel"
+                className="flex-1 min-w-[280px] max-w-[420px] card-glass rounded-2xl overflow-hidden"
+                style={{
+                  marginTop: editorTopOffset,
+                  borderColor: SHIFT_STROKE_COLORS[shifts.findIndex((s) => s.id === activeShift.id) % SHIFT_STROKE_COLORS.length],
+                }}
+              >
+                <ShiftEditor
+                  key={activeShift.id}
+                  shift={activeShift}
+                  token={token}
+                  eventStart={eventStart}
+                  eventEnd={eventEnd}
+                  onClose={() => setActiveShift(null)}
+                  onSaved={handleShiftSaved}
+                  onTimeChange={handleShiftTimeChange}
+                />
+              </div>
+            ) : (
+              <div
+                className="flex-1 flex items-center justify-center text-forest-500 text-sm py-16"
+                style={{ marginTop: editorTopOffset }}
+              >
+                ← Click a shift to assign seats
+              </div>
+            )
+          )}
+
+          {!isMobile && activeShift && (
+            <ShiftConnector
+              containerRef={rowRef}
+              fromId={`shift-block-${activeShift.id}`}
+              toId="shift-editor-panel"
+              color={SHIFT_STROKE_COLORS[shifts.findIndex((s) => s.id === activeShift.id) % SHIFT_STROKE_COLORS.length]}
+            />
+          )}
+        </div>
+
+        {/* Mobile bottom-sheet overlay for the shift editor */}
+        {isMobile && activeShift && (
+          <div className="fixed inset-0 z-50">
+            <div className="absolute inset-0 bg-black/60" onClick={() => setActiveShift(null)} />
+            <div
+              className="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto card-glass rounded-t-2xl"
+              style={{
+                borderColor: SHIFT_STROKE_COLORS[shifts.findIndex((s) => s.id === activeShift.id) % SHIFT_STROKE_COLORS.length],
+              }}
+            >
               <ShiftEditor
                 key={activeShift.id}
                 shift={activeShift}
@@ -194,16 +262,12 @@ export default function ManagePage({ token, team, eventConfig, initialShifts }: 
                 eventStart={eventStart}
                 eventEnd={eventEnd}
                 onClose={() => setActiveShift(null)}
-                onSaved={handleShiftSaved}
+                onSaved={(updated) => { handleShiftSaved(updated); setActiveShift(null); }}
                 onTimeChange={handleShiftTimeChange}
               />
             </div>
-          ) : (
-            <div className="flex-1 flex items-center justify-center text-forest-500 text-sm py-16">
-              ← Click a shift to assign seats
-            </div>
-          )}
-        </div>
+          </div>
+        )}
 
         {/* Schedule table */}
         {populatedShifts.length > 0 && (
