@@ -3,6 +3,7 @@
 import { useRef, useCallback, useId, useEffect, useState } from "react";
 import { Plus, LayoutGrid, Trash2, X } from "lucide-react";
 import type { TeamShiftWithSeats } from "@/lib/db";
+import { computeMovePositions } from "@/lib/shiftBounce";
 
 const SNAP = 15;
 const PX_PER_MIN = 2.4;
@@ -100,7 +101,12 @@ export default function ShiftTimeline({
     origStart: number;
     origEnd: number;
     hasMoved: boolean;
+    // Snapshot of every other shift's original position, taken at drag start.
+    // Used to compute the bounce cascade independent of positions already
+    // displaced earlier in the same drag gesture.
+    origOthers: { id: string; start_min: number; end_min: number }[];
   } | null>(null);
+  const [draggingId, setDraggingId] = useState<string | null>(null);
 
   // Keep refs so drag callbacks always see fresh state without stale closures
   const shiftsRef = useRef(shifts);
@@ -144,47 +150,41 @@ export default function ShiftTimeline({
       const ds = dragState.current;
       if (!ds) return;
       const rawDeltaMin = (e.clientY - ds.startY) / PX_PER_MIN;
-      const others = shiftsRef.current.filter(s => s.id !== ds.shiftId);
 
+      if (ds.type === "move") {
+        const rawNs = ds.origStart + rawDeltaMin;
+
+        const overrides = computeMovePositions({
+          eventStart,
+          eventEnd,
+          draggedId: ds.shiftId,
+          origStart: ds.origStart,
+          origEnd: ds.origEnd,
+          others: ds.origOthers,
+          rawNs,
+        });
+
+        const draggedPos = overrides.get(ds.shiftId)!;
+        if (draggedPos.start_min !== ds.origStart && dragState.current) dragState.current.hasMoved = true;
+
+        onShiftsChange(
+          shiftsRef.current.map((s) => {
+            const ov = overrides.get(s.id);
+            return ov ? { ...s, start_min: ov.start_min, end_min: ov.end_min } : s;
+          })
+        );
+        return;
+      }
+
+      // Resize (top/bottom edge) — single-shift, unchanged behavior
+      const others = shiftsRef.current.filter((s) => s.id !== ds.shiftId);
       onShiftsChange(
         shiftsRef.current.map((s) => {
           if (s.id !== ds.shiftId) return s;
           let ns = ds.origStart;
           let ne = ds.origEnd;
 
-          if (ds.type === "move") {
-            const dur = ds.origEnd - ds.origStart;
-            const rawNs = ds.origStart + rawDeltaMin;
-            const rawNe = rawNs + dur;
-
-            // Snap whichever edge (leading/trailing) is attracted more
-            const snapByNs = smartSnap(rawNs, others.map(o => o.end_min));
-            const snapByNe = smartSnap(rawNe, others.map(o => o.start_min)) - dur;
-            ns = Math.abs(rawNs - snapByNs) <= Math.abs(rawNs - snapByNe) ? snapByNs : snapByNe;
-            ns = Math.max(eventStart, Math.min(eventEnd - dur, ns));
-            ne = ns + dur;
-
-            // Overlap clamp — push in direction of travel; if that push gets
-            // clamped back into overlap by an event boundary, push the other way instead
-            const colliders = others.filter(o => o.start_min < ne && o.end_min > ns);
-            if (colliders.length > 0) {
-              const collideEnd = Math.max(...colliders.map(o => o.end_min));
-              const collideStart = Math.min(...colliders.map(o => o.start_min));
-              const pushDown = Math.min(eventEnd - dur, collideEnd);
-              const pushUp = Math.max(eventStart, collideStart - dur);
-              const overlaps = (v: number) => colliders.some(o => o.start_min < v + dur && o.end_min > v);
-
-              if (rawDeltaMin >= 0) {
-                ns = !overlaps(pushDown) ? pushDown : pushUp;
-              } else {
-                ns = !overlaps(pushUp) ? pushUp : pushDown;
-              }
-              ne = ns + dur;
-            }
-
-            if (ns !== ds.origStart && dragState.current) dragState.current.hasMoved = true;
-
-          } else if (ds.type === "top") {
+          if (ds.type === "top") {
             ns = Math.max(eventStart, Math.min(
               ne - SNAP,
               smartSnap(ds.origStart + rawDeltaMin, others.map(o => o.end_min))
@@ -215,6 +215,7 @@ export default function ShiftTimeline({
     async () => {
       const ds = dragState.current;
       dragState.current = null;
+      setDraggingId(null);
       document.removeEventListener("mousemove", onMouseMove);
       document.removeEventListener("mouseup", onMouseUp);
       if (!ds) return;
@@ -244,6 +245,20 @@ export default function ShiftTimeline({
           body: JSON.stringify({ start_min: s.start_min, end_min: s.end_min, boat_type: s.boat_type }),
         });
       }
+
+      // Persist any shifts that were bounced to a new position during a move drag
+      if (ds.type === "move") {
+        for (const o of ds.origOthers) {
+          const current = shiftsRef.current.find((sh) => sh.id === o.id);
+          if (current && (current.start_min !== o.start_min || current.end_min !== o.end_min)) {
+            await fetch(`/api/team/${token}/shifts/${current.id}`, {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ start_min: current.start_min, end_min: current.end_min, boat_type: current.boat_type }),
+            });
+          }
+        }
+      }
     },
     [onMouseMove, token]
   );
@@ -261,7 +276,11 @@ export default function ShiftTimeline({
       origStart: shift.start_min,
       origEnd: shift.end_min,
       hasMoved: false,
+      origOthers: shiftsRef.current
+        .filter((s) => s.id !== shift.id)
+        .map((s) => ({ id: s.id, start_min: s.start_min, end_min: s.end_min })),
     };
+    setDraggingId(shift.id);
     document.addEventListener("mousemove", onMouseMove);
     document.addEventListener("mouseup", onMouseUp);
   }
@@ -313,7 +332,9 @@ export default function ShiftTimeline({
       origStart: startMins,
       origEnd: startMins,   // grow from 0
       hasMoved: false,
+      origOthers: [],
     };
+    setDraggingId(id);
     document.addEventListener("mousemove", onMouseMove);
     document.addEventListener("mouseup", onMouseUp);
   }
@@ -455,6 +476,7 @@ export default function ShiftTimeline({
                 top: y + 1,
                 width: BLOCK_W,
                 height: Math.max(h - 2, HANDLE_H * 2 + 4),
+                transition: shift.id === draggingId ? "none" : "top 150ms ease, height 150ms ease",
               }}
               onMouseDown={(e) => { e.stopPropagation(); if (!isConfirming) startDrag(e, "move", shift); }}
             >
