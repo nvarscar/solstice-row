@@ -29,9 +29,7 @@ const rankStyle = [
 ];
 
 export default function Results({ teamsData }: ResultsProps) {
-  const sorted = [...teamsData.teams].sort(
-    (a, b) => b.boatM + b.ergM - (a.boatM + a.ergM)
-  );
+  const sorted = [...teamsData.teams].sort((a, b) => b.boatM + b.ergM - (a.boatM + a.ergM));
 
   const updated = new Date(teamsData.lastUpdated);
   const updatedStr = updated.toLocaleString([], {
@@ -48,9 +46,7 @@ export default function Results({ teamsData }: ResultsProps) {
           <span className="text-solstice-gold text-sm font-semibold uppercase tracking-widest">
             Live Leaderboard
           </span>
-          <h2 className="text-4xl sm:text-5xl font-bold text-white mt-3 mb-2">
-            Team Meter Totals
-          </h2>
+          <h2 className="text-4xl sm:text-5xl font-bold text-white mt-3 mb-2">Team Meter Totals</h2>
           <div className="flex items-center justify-center gap-1.5 text-forest-400 text-sm">
             <Clock className="w-4 h-4" />
             <span>Updated {updatedStr}</span>
@@ -76,14 +72,11 @@ export default function Results({ teamsData }: ResultsProps) {
 
                   <div className="flex-1 min-w-0">
                     <div className="flex items-baseline gap-2 flex-wrap">
-                      <h3 className="text-white font-bold text-base leading-tight">
-                        {team.name}
-                      </h3>
+                      <h3 className="text-white font-bold text-base leading-tight">{team.name}</h3>
                       <span className="text-forest-400 text-xs">{team.club}</span>
                     </div>
                     <p className="text-forest-300 text-sm mt-0.5">
-                      {team.captain} · {team.members}{" "}
-                      {team.members === 1 ? "member" : "members"}
+                      {team.captain} · {team.members} {team.members === 1 ? "member" : "members"}
                     </p>
                   </div>
 
@@ -100,22 +93,16 @@ export default function Results({ teamsData }: ResultsProps) {
                   <div className="flex items-center gap-2 text-sm">
                     <Waves className="w-4 h-4 text-water-light flex-shrink-0" />
                     <span className="text-forest-300">Boat:</span>
-                    <span className="text-white font-medium">
-                      {team.boatM.toLocaleString()} m
-                    </span>
+                    <span className="text-white font-medium">{team.boatM.toLocaleString()} m</span>
                   </div>
                   <div className="flex items-center gap-2 text-sm">
                     <Dumbbell className="w-4 h-4 text-forest-400 flex-shrink-0" />
                     <span className="text-forest-300">Erg:</span>
-                    <span className="text-white font-medium">
-                      {team.ergM.toLocaleString()} m
-                    </span>
+                    <span className="text-white font-medium">{team.ergM.toLocaleString()} m</span>
                   </div>
                   <div className="flex items-center gap-2 text-sm ml-auto">
                     <span className="text-forest-400">Est. raised:</span>
-                    <span className="text-solstice-gold font-semibold">
-                      ${estRaised}
-                    </span>
+                    <span className="text-solstice-gold font-semibold">${estRaised}</span>
                   </div>
                 </div>
               </div>
@@ -126,8 +113,7 @@ export default function Results({ teamsData }: ResultsProps) {
         {sorted.length === 0 && (
           <div className="card-glass rounded-2xl p-12 text-center">
             <p className="text-forest-300">
-              The leaderboard will go live when the event begins on{" "}
-              {teamsData.eventDate}.
+              The leaderboard will go live when the event begins on {teamsData.eventDate}.
             </p>
           </div>
         )}

@@ -36,9 +36,10 @@ export interface BeforeAfterPair {
 }
 
 export function getPhotoSections(db: Database.Database): Record<PhotoSection, boolean> {
-  const rows = db
-    .prepare("SELECT section, enabled FROM photo_sections")
-    .all() as { section: string; enabled: number }[];
+  const rows = db.prepare("SELECT section, enabled FROM photo_sections").all() as {
+    section: string;
+    enabled: number;
+  }[];
   const result: Record<PhotoSection, boolean> = { event: false, teams: false, before_after: false };
   for (const row of rows) {
     result[row.section as PhotoSection] = row.enabled === 1;
@@ -51,13 +52,16 @@ export function setPhotoSection(
   section: PhotoSection,
   enabled: boolean
 ): void {
-  db.prepare("UPDATE photo_sections SET enabled = ? WHERE section = ?").run(enabled ? 1 : 0, section);
+  db.prepare("UPDATE photo_sections SET enabled = ? WHERE section = ?").run(
+    enabled ? 1 : 0,
+    section
+  );
 }
 
 export function hasAnyEnabledSection(db: Database.Database): boolean {
-  const row = db
-    .prepare("SELECT COUNT(*) as c FROM photo_sections WHERE enabled = 1")
-    .get() as { c: number };
+  const row = db.prepare("SELECT COUNT(*) as c FROM photo_sections WHERE enabled = 1").get() as {
+    c: number;
+  };
   return row.c > 0;
 }
 
@@ -65,7 +69,9 @@ export function hasAnyEnabledSection(db: Database.Database): boolean {
 
 export function listEventPhotos(db: Database.Database): EventPhoto[] {
   return db
-    .prepare("SELECT id, filename, description, sort_order, created_at FROM event_photos ORDER BY sort_order ASC, created_at ASC")
+    .prepare(
+      "SELECT id, filename, description, sort_order, created_at FROM event_photos ORDER BY sort_order ASC, created_at ASC"
+    )
     .all() as EventPhoto[];
 }
 
@@ -75,7 +81,9 @@ export function insertEventPhoto(
   filename: string,
   description: string
 ): void {
-  const maxRow = db.prepare("SELECT COALESCE(MAX(sort_order), -1) as m FROM event_photos").get() as { m: number };
+  const maxRow = db
+    .prepare("SELECT COALESCE(MAX(sort_order), -1) as m FROM event_photos")
+    .get() as { m: number };
   db.prepare(
     "INSERT INTO event_photos (id, filename, description, sort_order, created_at) VALUES (?, ?, ?, ?, ?)"
   ).run(id, filename, description, maxRow.m + 1, new Date().toISOString());
@@ -90,7 +98,8 @@ export function updateEventPhotoDescription(
 }
 
 export function deleteEventPhoto(db: Database.Database, id: string): EventPhoto | undefined {
-  const row = db.prepare("SELECT * FROM event_photos WHERE id = ?").get(id) as EventPhoto | undefined;
+  const row = db.prepare("SELECT * FROM event_photos WHERE id = ?").get(id) as
+    EventPhoto | undefined;
   if (row) db.prepare("DELETE FROM event_photos WHERE id = ?").run(id);
   return row;
 }
@@ -99,13 +108,17 @@ export function deleteEventPhoto(db: Database.Database, id: string): EventPhoto 
 
 export function listTeamPhotos(db: Database.Database): TeamPhoto[] {
   return db
-    .prepare("SELECT id, team_id, filename, sort_order, created_at FROM team_photos ORDER BY team_id, sort_order ASC, created_at ASC")
+    .prepare(
+      "SELECT id, team_id, filename, sort_order, created_at FROM team_photos ORDER BY team_id, sort_order ASC, created_at ASC"
+    )
     .all() as TeamPhoto[];
 }
 
 export function listTeamPhotosForTeam(db: Database.Database, teamId: string): TeamPhoto[] {
   return db
-    .prepare("SELECT id, team_id, filename, sort_order, created_at FROM team_photos WHERE team_id = ? ORDER BY sort_order ASC, created_at ASC")
+    .prepare(
+      "SELECT id, team_id, filename, sort_order, created_at FROM team_photos WHERE team_id = ? ORDER BY sort_order ASC, created_at ASC"
+    )
     .all(teamId) as TeamPhoto[];
 }
 
@@ -133,13 +146,15 @@ export function deleteTeamPhoto(db: Database.Database, id: string): TeamPhoto | 
 
 export function listBeforeAfterPairs(db: Database.Database): BeforeAfterPair[] {
   return db
-    .prepare(`
+    .prepare(
+      `
       SELECT p.id, p.team_id, t.name as team_name, p.before_id, p.after_id,
              p.shift_minutes, p.before_taken_at, p.after_taken_at, p.created_at
       FROM before_after_pairs p
       LEFT JOIN teams t ON t.id = p.team_id
       ORDER BY p.created_at ASC
-    `)
+    `
+    )
     .all() as BeforeAfterPair[];
 }
 
@@ -157,7 +172,16 @@ export function insertBeforeAfterPair(
     `INSERT INTO before_after_pairs
        (id, team_id, before_id, after_id, shift_minutes, before_taken_at, after_taken_at, created_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
-  ).run(id, teamId, beforeId, afterId, shiftMinutes ?? null, beforeTakenAt ?? null, afterTakenAt ?? null, new Date().toISOString());
+  ).run(
+    id,
+    teamId,
+    beforeId,
+    afterId,
+    shiftMinutes ?? null,
+    beforeTakenAt ?? null,
+    afterTakenAt ?? null,
+    new Date().toISOString()
+  );
 }
 
 export function updateBeforeAfterShift(
@@ -165,14 +189,18 @@ export function updateBeforeAfterShift(
   id: string,
   shiftMinutes: number | null
 ): void {
-  db.prepare("UPDATE before_after_pairs SET shift_minutes = ? WHERE id = ?").run(shiftMinutes ?? null, id);
+  db.prepare("UPDATE before_after_pairs SET shift_minutes = ? WHERE id = ?").run(
+    shiftMinutes ?? null,
+    id
+  );
 }
 
 export function deleteBeforeAfterPair(
   db: Database.Database,
   id: string
 ): BeforeAfterPair | undefined {
-  const row = db.prepare("SELECT * FROM before_after_pairs WHERE id = ?").get(id) as BeforeAfterPair | undefined;
+  const row = db.prepare("SELECT * FROM before_after_pairs WHERE id = ?").get(id) as
+    BeforeAfterPair | undefined;
   if (row) db.prepare("DELETE FROM before_after_pairs WHERE id = ?").run(id);
   return row;
 }

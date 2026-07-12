@@ -34,12 +34,11 @@ export default function RootLayout({
   return (
     <html lang="en" data-scroll-behavior="smooth">
       <head>
-        <script
-          src="https://identity.netlify.com/v1/netlify-identity-widget.js"
-          async
-        />
+        <script src="https://identity.netlify.com/v1/netlify-identity-widget.js" async />
       </head>
-      <body className="antialiased" suppressHydrationWarning>{children}</body>
+      <body className="antialiased" suppressHydrationWarning>
+        {children}
+      </body>
     </html>
   );
 }

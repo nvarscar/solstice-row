@@ -158,7 +158,11 @@ describe("team photos", () => {
   it("lists all team photos across teams", () => {
     insertTeamPhoto(db, "p1", "t1", "a.jpg");
     insertTeamPhoto(db, "p2", "t2", "b.jpg");
-    expect(listTeamPhotos(db).map((p) => p.id).sort()).toEqual(["p1", "p2"]);
+    expect(
+      listTeamPhotos(db)
+        .map((p) => p.id)
+        .sort()
+    ).toEqual(["p1", "p2"]);
   });
 
   it("deletes a team photo and returns the deleted row", () => {

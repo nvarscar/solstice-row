@@ -4,8 +4,17 @@ import { getCredentials, verifyToken } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 
 const PATCHABLE = new Set([
-  "name", "captain", "captainEmail", "captainPhone", "club",
-  "members", "boatM", "ergM", "pledgePerKm", "notes", "status",
+  "name",
+  "captain",
+  "captainEmail",
+  "captainPhone",
+  "club",
+  "members",
+  "boatM",
+  "ergM",
+  "pledgePerKm",
+  "notes",
+  "status",
 ]);
 
 async function isAuthenticated(): Promise<boolean> {
@@ -17,10 +26,7 @@ async function isAuthenticated(): Promise<boolean> {
   return verifyToken(token, creds) !== null;
 }
 
-export async function PATCH(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   if (!(await isAuthenticated())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }

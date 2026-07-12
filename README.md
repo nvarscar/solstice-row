@@ -54,10 +54,10 @@ The password is stored in the `solstice_data` Docker volume and **survives resta
 
 ### Access
 
-| URL | Description |
-|-----|-------------|
-| `http://localhost:3000` | Public website (direct, dev only) |
-| `http://localhost:3000/admin` | Admin panel (direct, dev only) |
+| URL                           | Description                       |
+| ----------------------------- | --------------------------------- |
+| `http://localhost:3000`       | Public website (direct, dev only) |
+| `http://localhost:3000/admin` | Admin panel (direct, dev only)    |
 
 ### Stop
 
@@ -82,11 +82,11 @@ Event details, schedule, and sponsor data are stored as JSON files in `content/`
 
 ### Content Files
 
-| File | What it controls |
-|------|-----------------|
-| `content/event.json` | Event name, date, venue, donation URL, contact email, cause description, event format |
-| `content/schedule.json` | Day-of schedule items (time, title, description, category) |
-| `content/sponsors.json` | Sponsor tiers (Gold / Silver / Bronze) with name, URL, and optional logo path |
+| File                    | What it controls                                                                      |
+| ----------------------- | ------------------------------------------------------------------------------------- |
+| `content/event.json`    | Event name, date, venue, donation URL, contact email, cause description, event format |
+| `content/schedule.json` | Day-of schedule items (time, title, description, category)                            |
+| `content/sponsors.json` | Sponsor tiers (Gold / Silver / Bronze) with name, URL, and optional logo path         |
 
 #### Updating the Team Leaderboard (event day)
 
@@ -101,9 +101,7 @@ Edit `content/sponsors.json` directly or via the API:
   "tiers": [
     {
       "name": "Gold",
-      "sponsors": [
-        { "name": "ACME Co.", "url": "https://acme.example.com", "logo": "" }
-      ]
+      "sponsors": [{ "name": "ACME Co.", "url": "https://acme.example.com", "logo": "" }]
     }
   ]
 }
@@ -141,12 +139,12 @@ Standard Next.js App Router layout. Pages go in `app/`, shared UI components in 
 
 All colours are defined in `tailwind.config.ts` and mirrored as CSS custom properties in `app/globals.css`. Never hardcode hex values in components — use Tailwind theme tokens:
 
-| Token | Usage |
-|-------|-------|
-| `forest-{950…100}` | Backgrounds, text, borders |
-| `solstice-gold` / `solstice-gold-light` | Accents, CTAs |
-| `water-light` / `water-mid` | Dividers, row category badges |
-| `solstice-orange` / `solstice-amber` | Milestone / social category badges |
+| Token                                   | Usage                              |
+| --------------------------------------- | ---------------------------------- |
+| `forest-{950…100}`                      | Backgrounds, text, borders         |
+| `solstice-gold` / `solstice-gold-light` | Accents, CTAs                      |
+| `water-light` / `water-mid`             | Dividers, row category badges      |
+| `solstice-orange` / `solstice-amber`    | Milestone / social category badges |
 
 To change a colour, update the value in `tailwind.config.ts` **and** the matching `--variable` in `app/globals.css` `:root`.
 
@@ -154,12 +152,12 @@ To change a colour, update the value in `tailwind.config.ts` **and** the matchin
 
 The schedule supports these category tokens:
 
-| Token | Colour | Used for |
-|-------|--------|----------|
-| `row` | water-light (green) | Rowing sessions |
-| `milestone` | solstice-orange | Sunrise / sunset / key moments |
-| `logistics` | forest-400 | Check-in, safety briefings |
-| `social` | solstice-amber | Raffle, BBQ, celebrations |
+| Token       | Colour              | Used for                       |
+| ----------- | ------------------- | ------------------------------ |
+| `row`       | water-light (green) | Rowing sessions                |
+| `milestone` | solstice-orange     | Sunrise / sunset / key moments |
+| `logistics` | forest-400          | Check-in, safety briefings     |
+| `social`    | solstice-amber      | Raffle, BBQ, celebrations      |
 
 ---
 
@@ -172,27 +170,30 @@ The project uses multi-arch Docker images (`node:lts-alpine`, `nginx:alpine`) th
 #### First-Time Setup on Linux
 
 1. **SSH into your server** (or work directly on it):
+
    ```bash
    ssh user@your-server-ip
    ```
 
 2. **Install Docker & Docker Compose** (if not already installed):
+
    ```bash
    # Update system (Debian/Ubuntu/Raspberry Pi OS)
    sudo apt update && sudo apt upgrade -y
-   
+
    # Install Docker
    curl -fsSL https://get.docker.com -o get-docker.sh
    sudo sh get-docker.sh
-   
+
    # Add your user to docker group (log out and back in after this)
    sudo usermod -aG docker $USER
-   
+
    # Docker Compose is included with Docker Desktop/Engine 24.0+
    docker compose version  # verify installation
    ```
 
 3. **Clone the repository** (or copy files via SCP/rsync):
+
    ```bash
    git clone <your-repo-url> ~/solstice-row
    cd ~/solstice-row
@@ -201,23 +202,26 @@ The project uses multi-arch Docker images (`node:lts-alpine`, `nginx:alpine`) th
 4. **Configure environment variables** (optional but recommended):
 
    Create a `.env` file in the project root:
+
    ```bash
    # For CAPTCHA protection (get free keys at https://cloudflare.com/turnstile)
    NEXT_PUBLIC_TURNSTILE_SITE_KEY=0x4AAAA...
    TURNSTILE_SECRET_KEY=0x4AAAA...
-   
+
    # For custom domain TLS certificates (if using Let's Encrypt)
    LETSENCRYPT_DIR=/home/user/certbot/conf
    ```
-   
+
    Docker Compose automatically reads `.env` on startup. No `export` needed.
 
 5. **Build and start the services**:
+
    ```bash
    docker compose up --build -d
    ```
 
 6. **Get the admin password** from logs:
+
    ```bash
    docker compose logs web | grep -A 5 "ADMIN CREDENTIALS"
    ```
@@ -250,12 +254,12 @@ docker compose logs web | tail -20
 
 #### Troubleshooting
 
-| Issue | Solution |
-|-------|----------|
-| Slow builds (ARM/RPi) | First build takes 5-10 min on Raspberry Pi 4 (compiling Node modules). Subsequent builds use Docker layer cache. AMD64 servers are faster. |
+| Issue                               | Solution                                                                                                                                                        |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Slow builds (ARM/RPi)               | First build takes 5-10 min on Raspberry Pi 4 (compiling Node modules). Subsequent builds use Docker layer cache. AMD64 servers are faster.                      |
 | Build fails with memory error (RPi) | Add swap: `sudo dphys-swapfile swapoff && sudo nano /etc/dphys-swapfile` → set `CONF_SWAPSIZE=2048` → `sudo dphys-swapfile setup && sudo dphys-swapfile swapon` |
-| Port 80/443 already in use | Stop other web servers: `sudo systemctl stop apache2` or `sudo systemctl stop nginx` |
-| DNS not working in container | Add to `/etc/docker/daemon.json`: `"dns": ["8.8.8.8", "1.1.1.1"]` then `sudo systemctl restart docker` |
+| Port 80/443 already in use          | Stop other web servers: `sudo systemctl stop apache2` or `sudo systemctl stop nginx`                                                                            |
+| DNS not working in container        | Add to `/etc/docker/daemon.json`: `"dns": ["8.8.8.8", "1.1.1.1"]` then `sudo systemctl restart docker`                                                          |
 
 #### Auto-Start on Boot
 
@@ -319,10 +323,10 @@ Deploy the `out/` directory to Netlify. Set `BUILD_STATIC=true` in the Netlify b
 
 All mutable runtime data lives in the `solstice_data` named Docker volume, mounted at `/data` inside the container. The source code image is stateless — rebuilding it never destroys live data.
 
-| Path in volume | Contents |
-|---|---|
-| `/data/teams.db` | All team registrations — SQLite database with WAL mode for concurrent access |
-| `/data/auth/credentials.json` | Admin username + hashed password |
+| Path in volume                | Contents                                                                     |
+| ----------------------------- | ---------------------------------------------------------------------------- |
+| `/data/teams.db`              | All team registrations — SQLite database with WAL mode for concurrent access |
+| `/data/auth/credentials.json` | Admin username + hashed password                                             |
 
 **On first container start**, the database is created automatically on first access.
 
@@ -334,6 +338,7 @@ docker compose cp web:/data/teams-backup-$(date +%Y%m%d).db .
 ```
 
 Or export to JSON:
+
 ```bash
 docker compose exec web sh -c 'cd /data && sqlite3 teams.db "SELECT json_object('eventYear', (SELECT value FROM meta WHERE key='eventYear'), 'eventDate', (SELECT value FROM meta WHERE key='eventDate'), 'lastUpdated', (SELECT value FROM meta WHERE key='lastUpdated'), 'teams', json_group_array(json_object('id', id, 'name', name, 'captain', captain, 'captainEmail', captainEmail, 'captainPhone', captainPhone, 'club', club, 'members', members, 'boatM', boatM, 'ergM', ergM, 'pledgePerKm', pledgePerKm, 'notes', notes, 'status', status, 'registeredAt', registeredAt))) FROM teams;
 "' > teams-backup-$(date +%Y%m%d).json
@@ -354,6 +359,7 @@ The registration page includes **Cloudflare Turnstile** CAPTCHA to prevent bot s
 ### Development
 
 The site uses test keys that always pass verification (no Cloudflare account needed):
+
 - Site key: `1x00000000000000000000AA` (visible CAPTCHA)
 - Secret key: `1x0000000000000000000000000000000AA`
 

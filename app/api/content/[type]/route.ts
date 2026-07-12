@@ -3,7 +3,17 @@ import { cookies } from "next/headers";
 import fs from "fs";
 import path from "path";
 import { getCredentials, verifyToken } from "@/lib/auth";
-import { getDb, getAllTeams, getAllScheduleItems, saveScheduleItems, getAllSponsors, saveSponsors, getEventConfig, saveEventConfig, EventConfig } from "@/lib/db";
+import {
+  getDb,
+  getAllTeams,
+  getAllScheduleItems,
+  saveScheduleItems,
+  getAllSponsors,
+  saveSponsors,
+  getEventConfig,
+  saveEventConfig,
+  EventConfig,
+} from "@/lib/db";
 
 const CONTENT_DIR = path.join(process.cwd(), "content");
 const ALLOWED = ["event", "schedule", "teams", "sponsors"];
@@ -69,10 +79,7 @@ export async function GET(
   }
 }
 
-export async function PUT(
-  request: NextRequest,
-  { params }: { params: Promise<{ type: string }> }
-) {
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ type: string }> }) {
   if (!(await isAuthenticated())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }

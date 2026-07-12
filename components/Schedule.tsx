@@ -23,19 +23,19 @@ interface ScheduleProps {
 }
 
 const categoryColors: Record<string, string> = {
-  row:       "bg-water-light/20 text-water-light border-water-light/30",
+  row: "bg-water-light/20 text-water-light border-water-light/30",
   milestone: "bg-solstice-orange/20 text-solstice-orange border-solstice-orange/30",
   logistics: "bg-forest-400/20 text-forest-300 border-forest-400/30",
-  social:    "bg-solstice-amber/20 text-solstice-amber border-solstice-amber/30",
-  race:      "bg-solstice-gold/20 text-solstice-gold border-solstice-gold/30",
+  social: "bg-solstice-amber/20 text-solstice-amber border-solstice-amber/30",
+  race: "bg-solstice-gold/20 text-solstice-gold border-solstice-gold/30",
 };
 
 const categoryDots: Record<string, string> = {
-  row:       "bg-water-light",
+  row: "bg-water-light",
   milestone: "bg-solstice-orange",
   logistics: "bg-forest-400",
-  social:    "bg-solstice-amber",
-  race:      "bg-solstice-gold",
+  social: "bg-solstice-amber",
+  race: "bg-solstice-gold",
 };
 
 export default function Schedule({ items, date }: ScheduleProps) {
@@ -47,9 +47,7 @@ export default function Schedule({ items, date }: ScheduleProps) {
           <span className="text-solstice-gold text-sm font-semibold uppercase tracking-widest">
             {date ?? "Day Of"}
           </span>
-          <h2 className="text-4xl sm:text-5xl font-bold text-white mt-3">
-            Event Schedule
-          </h2>
+          <h2 className="text-4xl sm:text-5xl font-bold text-white mt-3">Event Schedule</h2>
         </div>
 
         <div className="relative">
@@ -57,14 +55,9 @@ export default function Schedule({ items, date }: ScheduleProps) {
 
           <div className="space-y-2">
             {sorted.map((item, i) => (
-              <div
-                key={i}
-                className="relative flex gap-4 sm:gap-6 group items-start"
-              >
+              <div key={i} className="relative flex gap-4 sm:gap-6 group items-start">
                 <div className="flex-shrink-0 w-20 sm:w-24 h-14 flex items-center justify-end pr-3">
-                  <span className="text-xs sm:text-sm text-forest-300 font-mono">
-                    {item.time}
-                  </span>
+                  <span className="text-xs sm:text-sm text-forest-300 font-mono">{item.time}</span>
                 </div>
 
                 <div className="relative flex-shrink-0 h-14 flex items-center">
@@ -90,9 +83,7 @@ export default function Schedule({ items, date }: ScheduleProps) {
                         {item.category}
                       </span>
                     </div>
-                    <p className="text-forest-200 text-sm leading-relaxed">
-                      {item.description}
-                    </p>
+                    <p className="text-forest-200 text-sm leading-relaxed">{item.description}</p>
                   </div>
                 </div>
               </div>

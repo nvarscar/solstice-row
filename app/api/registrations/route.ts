@@ -60,8 +60,12 @@ export async function POST(request: NextRequest) {
     }
 
     const MAX_LENGTHS: Record<string, number> = {
-      name: 100, captain: 100, captainEmail: 254,
-      captainPhone: 30, club: 100, notes: 1000,
+      name: 100,
+      captain: 100,
+      captainEmail: 254,
+      captainPhone: 30,
+      club: 100,
+      notes: 1000,
     };
     for (const [field, max] of Object.entries(MAX_LENGTHS)) {
       if (String(body[field] ?? "").length > max) {
@@ -115,14 +119,16 @@ export async function POST(request: NextRequest) {
       manage_token: manageToken,
     };
 
-    db.prepare(`
+    db.prepare(
+      `
       INSERT INTO teams
         (id, name, captain, captainEmail, captainPhone, club, members, boatM, ergM,
          pledgePerKm, notes, status, registeredAt, manage_token)
       VALUES
         (@id, @name, @captain, @captainEmail, @captainPhone, @club, @members, @boatM, @ergM,
          @pledgePerKm, @notes, @status, @registeredAt, @manage_token)
-    `).run(newTeam);
+    `
+    ).run(newTeam);
 
     db.prepare("UPDATE meta SET value = ? WHERE key = 'lastUpdated'").run(new Date().toISOString());
 

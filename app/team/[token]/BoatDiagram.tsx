@@ -14,8 +14,8 @@ interface BoatDiagramProps {
 }
 
 export const BOAT_CONFIG: Record<BoatType, { rowers: number; cox: boolean; label: string }> = {
-  "8+": { rowers: 8, cox: true,  label: "Eight (8+)" },
-  "4+": { rowers: 4, cox: true,  label: "Coxed Four (4+)" },
+  "8+": { rowers: 8, cox: true, label: "Eight (8+)" },
+  "4+": { rowers: 4, cox: true, label: "Coxed Four (4+)" },
   "4x": { rowers: 4, cox: false, label: "Quad (4x)" },
   "2x": { rowers: 2, cox: false, label: "Double (2x)" },
   "1x": { rowers: 1, cox: false, label: "Single (1x)" },
@@ -24,21 +24,21 @@ export const BOAT_CONFIG: Record<BoatType, { rowers: number; cox: boolean; label
 };
 
 // ── Layout constants ──────────────────────────────────────────────────────────
-const W         = 196;          // container width
-const HULL_W    = 156;          // hull max width
-const CX        = W / 2;        // 98
-const HL        = (W - HULL_W) / 2;  // 20
-const HR        = HL + HULL_W;       // 176
+const W = 196; // container width
+const HULL_W = 156; // hull max width
+const CX = W / 2; // 98
+const HL = (W - HULL_W) / 2; // 20
+const HR = HL + HULL_W; // 176
 
-const TOP_PAD    = 4;   // space above bow tip
-const BOW_TAPER  = 26;  // diagonal section at bow (sharp straight taper)
-const SEAT_H     = 40;
-const SEAT_GAP   = 6;
-const SEAT_PAD   = 10;  // horizontal inset from hull edge to seat rect
-const SEAT_W     = HULL_W - SEAT_PAD * 2;  // 136
-const SEAT_L     = HL + SEAT_PAD;           // 30
+const TOP_PAD = 4; // space above bow tip
+const BOW_TAPER = 26; // diagonal section at bow (sharp straight taper)
+const SEAT_H = 40;
+const SEAT_GAP = 6;
+const SEAT_PAD = 10; // horizontal inset from hull edge to seat rect
+const SEAT_W = HULL_W - SEAT_PAD * 2; // 136
+const SEAT_L = HL + SEAT_PAD; // 30
 const STERN_TAPER = 26; // diagonal section at stern
-const BOT_PAD    = 4;   // space below stern tip
+const BOT_PAD = 4; // space below stern tip
 
 function seatLabel(pos: number, rowers: number, cox: boolean): string {
   if (cox && pos === rowers) return "Cox";
@@ -60,40 +60,37 @@ export default function BoatDiagram({ boatType, seats, onChange }: BoatDiagramPr
   }
 
   // ── Y positions ──────────────────────────────────────────────────────────
-  const firstSeatY = TOP_PAD + BOW_TAPER;  // seats start after bow taper
+  const firstSeatY = TOP_PAD + BOW_TAPER; // seats start after bow taper
 
   const rowerYs: number[] = [];
   for (let i = 0; i < rowers; i++) {
     rowerYs.push(firstSeatY + i * (SEAT_H + SEAT_GAP));
   }
 
-  const coxY: number | null = cox
-    ? firstSeatY + rowers * (SEAT_H + SEAT_GAP)
-    : null;
+  const coxY: number | null = cox ? firstSeatY + rowers * (SEAT_H + SEAT_GAP) : null;
 
-  const contentEndY = cox
-    ? coxY! + SEAT_H
-    : firstSeatY + rowers * (SEAT_H + SEAT_GAP) - SEAT_GAP;
+  const contentEndY = cox ? coxY! + SEAT_H : firstSeatY + rowers * (SEAT_H + SEAT_GAP) - SEAT_GAP;
 
   const sternStart = contentEndY + SEAT_GAP;
-  const totalH     = sternStart + STERN_TAPER + BOT_PAD;
+  const totalH = sternStart + STERN_TAPER + BOT_PAD;
 
   // ── Hull SVG path — all straight lines, sharp bow & stern ────────────────
-  const bowTipY   = TOP_PAD;
+  const bowTipY = TOP_PAD;
   const sternTipY = totalH - BOT_PAD;
 
   const hullPath = [
-    `M ${CX} ${bowTipY}`,           // bow tip (sharp point)
-    `L ${HL} ${firstSeatY}`,        // straight diagonal left bow taper
-    `L ${HL} ${sternStart}`,        // straight left wall
-    `L ${CX} ${sternTipY}`,         // straight diagonal left stern taper
-    `L ${HR} ${sternStart}`,        // straight diagonal right stern taper
-    `L ${HR} ${firstSeatY}`,        // straight right wall
-    "Z",                            // closes back to bow tip
+    `M ${CX} ${bowTipY}`, // bow tip (sharp point)
+    `L ${HL} ${firstSeatY}`, // straight diagonal left bow taper
+    `L ${HL} ${sternStart}`, // straight left wall
+    `L ${CX} ${sternTipY}`, // straight diagonal left stern taper
+    `L ${HR} ${sternStart}`, // straight diagonal right stern taper
+    `L ${HR} ${firstSeatY}`, // straight right wall
+    "Z", // closes back to bow tip
   ].join(" ");
 
   // Inner deck strip — same shape, slightly inset
-  const IL = HL + 5, IR = HR - 5;
+  const IL = HL + 5,
+    IR = HR - 5;
   const deckPath = [
     `M ${CX} ${bowTipY + 5}`,
     `L ${IL} ${firstSeatY + 3}`,
@@ -110,7 +107,6 @@ export default function BoatDiagram({ boatType, seats, onChange }: BoatDiagramPr
 
       {/* overflow-hidden keeps absolutely-positioned inputs inside the hull visually */}
       <div className="relative overflow-hidden" style={{ width: W, height: totalH }}>
-
         {/* ── SVG hull (pointer-events:none so inputs are clickable) ── */}
         <svg
           width={W}
@@ -126,15 +122,31 @@ export default function BoatDiagram({ boatType, seats, onChange }: BoatDiagramPr
           <path d={deckPath} fill="#1a3828" />
 
           {/* Gunwale lines */}
-          <line x1={HL + 7} y1={firstSeatY}     x2={HL + 7} y2={sternStart} stroke="#2d5040" strokeWidth="1.5" />
-          <line x1={HR - 7} y1={firstSeatY}     x2={HR - 7} y2={sternStart} stroke="#2d5040" strokeWidth="1.5" />
+          <line
+            x1={HL + 7}
+            y1={firstSeatY}
+            x2={HL + 7}
+            y2={sternStart}
+            stroke="#2d5040"
+            strokeWidth="1.5"
+          />
+          <line
+            x1={HR - 7}
+            y1={firstSeatY}
+            x2={HR - 7}
+            y2={sternStart}
+            stroke="#2d5040"
+            strokeWidth="1.5"
+          />
 
           {/* Rower seat backgrounds */}
           {rowerYs.map((y, i) => (
             <rect
               key={i}
-              x={SEAT_L} y={y}
-              width={SEAT_W} height={SEAT_H}
+              x={SEAT_L}
+              y={y}
+              width={SEAT_W}
+              height={SEAT_H}
               rx="5"
               fill="#1e3d2e"
               stroke="#2d5040"
@@ -145,8 +157,10 @@ export default function BoatDiagram({ boatType, seats, onChange }: BoatDiagramPr
           {/* Cox seat background */}
           {cox && coxY !== null && (
             <rect
-              x={SEAT_L} y={coxY}
-              width={SEAT_W} height={SEAT_H}
+              x={SEAT_L}
+              y={coxY}
+              width={SEAT_W}
+              height={SEAT_H}
               rx="5"
               fill="#1e3530"
               stroke="#5a7060"
@@ -165,9 +179,9 @@ export default function BoatDiagram({ boatType, seats, onChange }: BoatDiagramPr
             key={i}
             className="absolute flex items-center gap-1"
             style={{
-              left:   SEAT_L + 4,
-              top:    y + Math.round((SEAT_H - 26) / 2),
-              width:  SEAT_W - 8,
+              left: SEAT_L + 4,
+              top: y + Math.round((SEAT_H - 26) / 2),
+              width: SEAT_W - 8,
               height: 26,
             }}
           >
@@ -194,9 +208,9 @@ export default function BoatDiagram({ boatType, seats, onChange }: BoatDiagramPr
           <div
             className="absolute flex items-center gap-1"
             style={{
-              left:   SEAT_L + 4,
-              top:    coxY + Math.round((SEAT_H - 26) / 2),
-              width:  SEAT_W - 8,
+              left: SEAT_L + 4,
+              top: coxY + Math.round((SEAT_H - 26) / 2),
+              width: SEAT_W - 8,
               height: 26,
             }}
           >

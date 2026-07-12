@@ -63,7 +63,10 @@ export default function ManagePage({ token, team, eventConfig, initialShifts }: 
     function recalc() {
       const mobile = window.innerWidth < 640;
       setIsMobile(mobile);
-      if (mobile) { setEditorTopOffset(0); return; }
+      if (mobile) {
+        setEditorTopOffset(0);
+        return;
+      }
       const row = rowRef.current;
       const timelineBox = document.getElementById("shift-timeline-container");
       if (!row || !timelineBox) return;
@@ -119,9 +122,7 @@ export default function ManagePage({ token, team, eventConfig, initialShifts }: 
         ),
         ...(cox ? ["Cox"] : []),
       ];
-      const crew = labels
-        .map((lbl, p) => `${lbl}: ${getName(p) || "—"}`)
-        .join("\n");
+      const crew = labels.map((lbl, p) => `${lbl}: ${getName(p) || "—"}`).join("\n");
       return [String(i + 1), `${fmtTime(s.start_min)} – ${fmtTime(s.end_min)}`, s.boat_type, crew];
     });
 
@@ -169,7 +170,8 @@ export default function ManagePage({ token, team, eventConfig, initialShifts }: 
         <div className="mb-6">
           <h1 className="text-white text-2xl font-bold">{team.name}</h1>
           <p className="text-forest-400 text-sm mt-1">
-            {eventConfig.name} · {eventConfig.date} · {eventConfig.sunriseTime} – {eventConfig.sunsetTime}
+            {eventConfig.name} · {eventConfig.date} · {eventConfig.sunriseTime} –{" "}
+            {eventConfig.sunsetTime}
           </p>
         </div>
 
@@ -188,14 +190,17 @@ export default function ManagePage({ token, team, eventConfig, initialShifts }: 
           </div>
 
           {/* Shift editor side panel (desktop only — mobile uses a bottom-sheet overlay) */}
-          {!isMobile && (
-            activeShift ? (
+          {!isMobile &&
+            (activeShift ? (
               <div
                 id="shift-editor-panel"
                 className="flex-1 min-w-[280px] max-w-[420px] card-glass rounded-2xl overflow-hidden"
                 style={{
                   marginTop: editorTopOffset,
-                  borderColor: SHIFT_STROKE_COLORS[shifts.findIndex((s) => s.id === activeShift.id) % SHIFT_STROKE_COLORS.length],
+                  borderColor:
+                    SHIFT_STROKE_COLORS[
+                      shifts.findIndex((s) => s.id === activeShift.id) % SHIFT_STROKE_COLORS.length
+                    ],
                 }}
               >
                 <ShiftEditor
@@ -216,15 +221,18 @@ export default function ManagePage({ token, team, eventConfig, initialShifts }: 
               >
                 ← Click a shift to assign seats
               </div>
-            )
-          )}
+            ))}
 
           {!isMobile && activeShift && (
             <ShiftConnector
               containerRef={rowRef}
               fromId={`shift-block-${activeShift.id}`}
               toId="shift-editor-panel"
-              color={SHIFT_STROKE_COLORS[shifts.findIndex((s) => s.id === activeShift.id) % SHIFT_STROKE_COLORS.length]}
+              color={
+                SHIFT_STROKE_COLORS[
+                  shifts.findIndex((s) => s.id === activeShift.id) % SHIFT_STROKE_COLORS.length
+                ]
+              }
             />
           )}
         </div>
@@ -236,7 +244,10 @@ export default function ManagePage({ token, team, eventConfig, initialShifts }: 
             <div
               className="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto card-glass rounded-t-2xl"
               style={{
-                borderColor: SHIFT_STROKE_COLORS[shifts.findIndex((s) => s.id === activeShift.id) % SHIFT_STROKE_COLORS.length],
+                borderColor:
+                  SHIFT_STROKE_COLORS[
+                    shifts.findIndex((s) => s.id === activeShift.id) % SHIFT_STROKE_COLORS.length
+                  ],
               }}
             >
               <ShiftEditor
@@ -246,7 +257,10 @@ export default function ManagePage({ token, team, eventConfig, initialShifts }: 
                 eventStart={eventStart}
                 eventEnd={eventEnd}
                 onClose={() => setActiveShift(null)}
-                onSaved={(updated) => { handleShiftSaved(updated); setActiveShift(null); }}
+                onSaved={(updated) => {
+                  handleShiftSaved(updated);
+                  setActiveShift(null);
+                }}
                 onTimeChange={handleShiftTimeChange}
               />
             </div>
@@ -270,10 +284,18 @@ export default function ManagePage({ token, team, eventConfig, initialShifts }: 
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-white/10">
-                    <th className="text-left py-2 px-3 text-forest-400 font-medium text-xs w-6">#</th>
-                    <th className="text-left py-2 px-3 text-forest-400 font-medium text-xs whitespace-nowrap">Time</th>
-                    <th className="text-left py-2 px-3 text-forest-400 font-medium text-xs">Boat</th>
-                    <th className="text-left py-2 px-3 text-forest-400 font-medium text-xs">Crew (Bow → Stroke)</th>
+                    <th className="text-left py-2 px-3 text-forest-400 font-medium text-xs w-6">
+                      #
+                    </th>
+                    <th className="text-left py-2 px-3 text-forest-400 font-medium text-xs whitespace-nowrap">
+                      Time
+                    </th>
+                    <th className="text-left py-2 px-3 text-forest-400 font-medium text-xs">
+                      Boat
+                    </th>
+                    <th className="text-left py-2 px-3 text-forest-400 font-medium text-xs">
+                      Crew (Bow → Stroke)
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -291,22 +313,33 @@ export default function ManagePage({ token, team, eventConfig, initialShifts }: 
                         <td className="py-2 px-3 text-forest-200 text-xs whitespace-nowrap align-top">
                           {fmtTime(s.start_min)} – {fmtTime(s.end_min)}
                         </td>
-                        <td className="py-2 px-3 text-solstice-gold text-xs font-mono align-top">{s.boat_type}</td>
+                        <td className="py-2 px-3 text-solstice-gold text-xs font-mono align-top">
+                          {s.boat_type}
+                        </td>
                         <td className="py-2 px-3 align-top">
                           <ol className="space-y-0.5">
                             {Array.from({ length: rowers }, (_, p) => {
-                              const lbl = p === 0 ? "Bow" : p === rowers - 1 ? "Stroke" : String(p + 1);
+                              const lbl =
+                                p === 0 ? "Bow" : p === rowers - 1 ? "Stroke" : String(p + 1);
                               return (
                                 <li key={p} className="flex items-baseline gap-1.5 text-xs">
-                                  <span className="text-forest-500 w-10 flex-shrink-0 text-right">{lbl}</span>
-                                  <span className="text-white">{getName(p) || <span className="text-forest-600">—</span>}</span>
+                                  <span className="text-forest-500 w-10 flex-shrink-0 text-right">
+                                    {lbl}
+                                  </span>
+                                  <span className="text-white">
+                                    {getName(p) || <span className="text-forest-600">—</span>}
+                                  </span>
                                 </li>
                               );
                             })}
                             {cox && (
                               <li className="flex items-baseline gap-1.5 text-xs">
-                                <span className="text-solstice-gold/70 w-10 flex-shrink-0 text-right">Cox</span>
-                                <span className="text-solstice-gold">{getName(rowers) || <span className="text-forest-600">—</span>}</span>
+                                <span className="text-solstice-gold/70 w-10 flex-shrink-0 text-right">
+                                  Cox
+                                </span>
+                                <span className="text-solstice-gold">
+                                  {getName(rowers) || <span className="text-forest-600">—</span>}
+                                </span>
                               </li>
                             )}
                           </ol>

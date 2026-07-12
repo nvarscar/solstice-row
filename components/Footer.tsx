@@ -35,10 +35,7 @@ export default function Footer({ name, edition, contactEmail }: FooterProps) {
             <a href="#contact" className="hover:text-white transition-colors">
               Contact
             </a>
-            <a
-              href="/admin/"
-              className="hover:text-white transition-colors text-white/30"
-            >
+            <a href="/admin/" className="hover:text-white transition-colors text-white/30">
               Admin
             </a>
           </nav>

@@ -25,12 +25,9 @@ export default function Sponsors({ tiers }: SponsorsProps) {
           <span className="text-solstice-gold text-sm font-semibold uppercase tracking-widest">
             Partners
           </span>
-          <h2 className="text-4xl sm:text-5xl font-bold text-white mt-3 mb-4">
-            Our Sponsors
-          </h2>
+          <h2 className="text-4xl sm:text-5xl font-bold text-white mt-3 mb-4">Our Sponsors</h2>
           <p className="text-forest-200 max-w-xl mx-auto">
-            Solstice Row is made possible by the generous support of these
-            organizations.
+            Solstice Row is made possible by the generous support of these organizations.
           </p>
         </div>
 
@@ -39,9 +36,9 @@ export default function Sponsors({ tiers }: SponsorsProps) {
             <div key={tier.name}>
               <div className="flex items-center gap-4 mb-6">
                 <span
-                  className={`text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full border ${
-                    getTierBadgeClass(tier.color)
-                  }`}
+                  className={`text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full border ${getTierBadgeClass(
+                    tier.color
+                  )}`}
                 >
                   {tier.name}
                 </span>
@@ -77,9 +74,7 @@ export default function Sponsors({ tiers }: SponsorsProps) {
         </div>
 
         <div className="mt-16 text-center">
-          <p className="text-forest-300 text-sm mb-4">
-            Interested in sponsoring Solstice Row?
-          </p>
+          <p className="text-forest-300 text-sm mb-4">Interested in sponsoring Solstice Row?</p>
           <a
             href="#contact"
             className="inline-flex items-center gap-2 px-6 py-2.5 border border-solstice-gold/50 text-solstice-gold rounded-lg text-sm font-medium hover:bg-solstice-gold/10 transition-colors"

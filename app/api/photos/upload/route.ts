@@ -6,11 +6,7 @@ import { randomUUID } from "crypto";
 import sharp from "sharp";
 import { getCredentials, verifyToken } from "@/lib/auth";
 import { getDb } from "@/lib/db";
-import {
-  insertEventPhoto,
-  insertTeamPhoto,
-  insertBeforeAfterPair,
-} from "@/lib/db-photos";
+import { insertEventPhoto, insertTeamPhoto, insertBeforeAfterPair } from "@/lib/db-photos";
 
 async function isAuthenticated(): Promise<boolean> {
   const cookieStore = await cookies();
@@ -31,7 +27,7 @@ function ensureDir(dir: string): void {
 }
 
 interface ExifResult {
-  time: string;          // "HH:MM" derived from EXIF DateTimeOriginal
+  time: string; // "HH:MM" derived from EXIF DateTimeOriginal
   minutesSinceEpoch: number; // for computing shift duration diff
 }
 
@@ -41,9 +37,12 @@ async function extractExifTime(buffer: Buffer, timezone: string): Promise<ExifRe
     // reviveValues:false keeps datetime and offset tags as raw strings.
     const exif = await exifr.parse(buffer, {
       pick: [
-        "DateTimeOriginal", "CreateDate",
+        "DateTimeOriginal",
+        "CreateDate",
         // EXIF 2.31+ UTC offset tags for DateTimeOriginal / general
-        "OffsetTimeOriginal", "OffsetTime", "OffsetTimeDigitized",
+        "OffsetTimeOriginal",
+        "OffsetTime",
+        "OffsetTimeDigitized",
       ],
       reviveValues: false,
     });
@@ -58,8 +57,8 @@ async function extractExifTime(buffer: Buffer, timezone: string): Promise<ExifRe
     // Normalise EXIF date part "YYYY:MM:DD" → "YYYY-MM-DD"
     const base = raw.replace(/^(\d{4}):(\d{2}):(\d{2}) /, "$1-$2-$3T");
     const iso = offset
-      ? base + offset          // exact timestamp — no guessing needed
-      : base + "Z";            // no offset tag → assume camera was in UTC (fallback)
+      ? base + offset // exact timestamp — no guessing needed
+      : base + "Z"; // no offset tag → assume camera was in UTC (fallback)
 
     const dt = new Date(iso);
     if (isNaN(dt.getTime())) return null;
@@ -70,7 +69,9 @@ async function extractExifTime(buffer: Buffer, timezone: string): Promise<ExifRe
       hour: "2-digit",
       minute: "2-digit",
       hour12: false,
-    }).format(dt).substring(0, 5); // "HH:MM"
+    })
+      .format(dt)
+      .substring(0, 5); // "HH:MM"
 
     return { time, minutesSinceEpoch: Math.floor(dt.getTime() / 60000) };
   } catch {
@@ -130,7 +131,16 @@ export async function POST(request: NextRequest) {
       const beforeTime = (formData.get("beforeTime") as string | null) || null;
       const afterTime = (formData.get("afterTime") as string | null) || null;
       const pairId = randomUUID();
-      insertBeforeAfterPair(db, pairId, teamId, beforeId, afterId, shiftMinutes, beforeTime, afterTime);
+      insertBeforeAfterPair(
+        db,
+        pairId,
+        teamId,
+        beforeId,
+        afterId,
+        shiftMinutes,
+        beforeTime,
+        afterTime
+      );
       return NextResponse.json({ id: pairId });
     } catch (err) {
       console.error("Photo pair commit error:", err);
@@ -181,10 +191,16 @@ export async function POST(request: NextRequest) {
       if (!role) return NextResponse.json({ error: "role required" }, { status: 400 });
       const { uuid, filename } = await saveFile(buffer, "before_after", ext);
       await saveThumbnail(buffer, uuid);
-      const tzRow = db.prepare("SELECT value FROM meta WHERE key = 'eventTimezone'").get() as { value: string } | undefined;
+      const tzRow = db.prepare("SELECT value FROM meta WHERE key = 'eventTimezone'").get() as
+        { value: string } | undefined;
       const timezone = tzRow?.value ?? "America/Vancouver";
       const exif = await extractExifTime(buffer, timezone);
-      return NextResponse.json({ id: uuid, filename, exifTime: exif?.time ?? null, exifMinutes: exif?.minutesSinceEpoch ?? null });
+      return NextResponse.json({
+        id: uuid,
+        filename,
+        exifTime: exif?.time ?? null,
+        exifMinutes: exif?.minutesSinceEpoch ?? null,
+      });
     }
 
     return NextResponse.json({ error: "Unknown type" }, { status: 400 });

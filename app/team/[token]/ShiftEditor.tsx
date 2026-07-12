@@ -37,7 +37,15 @@ interface ShiftEditorProps {
   onTimeChange?: (startMin: number, endMin: number) => void;
 }
 
-export default function ShiftEditor({ shift, token, eventStart, eventEnd, onClose, onSaved, onTimeChange }: ShiftEditorProps) {
+export default function ShiftEditor({
+  shift,
+  token,
+  eventStart,
+  eventEnd,
+  onClose,
+  onSaved,
+  onTimeChange,
+}: ShiftEditorProps) {
   const [boatType, setBoatType] = useState<BoatType>(shift.boat_type);
   const [seats, setSeats] = useState<SeatConfig[]>(
     shift.seats.map((s) => ({ seat_pos: s.seat_pos, rower_name: s.rower_name }))
@@ -121,7 +129,9 @@ export default function ShiftEditor({ shift, token, eventStart, eventEnd, onClos
               type="time"
               step={60}
               value={minsToTimeStr(startMin)}
-              onChange={(e) => { if (e.target.value) setStartMin(timeStrToMins(e.target.value)); }}
+              onChange={(e) => {
+                if (e.target.value) setStartMin(timeStrToMins(e.target.value));
+              }}
               onBlur={(e) => commitStart(e.target.value)}
               className="w-28 bg-white/10 border border-white/20 rounded-lg px-2 py-1 text-white text-sm focus:outline-none focus:ring-1 focus:ring-solstice-gold/50"
             />
@@ -133,7 +143,9 @@ export default function ShiftEditor({ shift, token, eventStart, eventEnd, onClos
               type="time"
               step={60}
               value={minsToTimeStr(endMin)}
-              onChange={(e) => { if (e.target.value) setEndMin(timeStrToMins(e.target.value)); }}
+              onChange={(e) => {
+                if (e.target.value) setEndMin(timeStrToMins(e.target.value));
+              }}
               onBlur={(e) => commitEnd(e.target.value)}
               className="w-28 bg-white/10 border border-white/20 rounded-lg px-2 py-1 text-white text-sm focus:outline-none focus:ring-1 focus:ring-solstice-gold/50"
             />

@@ -55,9 +55,7 @@ export function computeMovePositions({
   const below = others
     .filter((o) => o.start_min >= origEnd)
     .sort((a, b) => a.start_min - b.start_min);
-  const above = others
-    .filter((o) => o.end_min <= origStart)
-    .sort((a, b) => b.end_min - a.end_min);
+  const above = others.filter((o) => o.end_min <= origStart).sort((a, b) => b.end_min - a.end_min);
 
   // A shift's bounce is individually triggered once the dragged block has
   // crossed more than halfway into that shift's ORIGINAL slot. Farther

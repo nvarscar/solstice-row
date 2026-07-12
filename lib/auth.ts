@@ -53,30 +53,22 @@ export function verifyPassword(password: string, creds: Credentials): boolean {
 
 export function createToken(username: string, secret: string): string {
   const payload = `${username}|${Date.now()}`;
-  const sig = crypto
-    .createHmac("sha256", secret)
-    .update(payload)
-    .digest("hex");
+  const sig = crypto.createHmac("sha256", secret).update(payload).digest("hex");
   return Buffer.from(`${payload}|${sig}`).toString("base64");
 }
 
-export function verifyToken(
-  token: string,
-  creds: Credentials
-): string | null {
+export function verifyToken(token: string, creds: Credentials): string | null {
   try {
     const decoded = Buffer.from(token, "base64").toString("utf-8");
     const lastPipe = decoded.lastIndexOf("|");
     if (lastPipe < 0) return null;
     const payload = decoded.slice(0, lastPipe);
     const sig = decoded.slice(lastPipe + 1);
-    const expected = crypto
-      .createHmac("sha256", creds.secret)
-      .update(payload)
-      .digest("hex");
+    const expected = crypto.createHmac("sha256", creds.secret).update(payload).digest("hex");
     const sigBuf = Buffer.from(sig, "hex");
     const expectedBuf = Buffer.from(expected, "hex");
-    if (sigBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(sigBuf, expectedBuf)) return null;
+    if (sigBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(sigBuf, expectedBuf))
+      return null;
     const parts = payload.split("|");
     const ts = parseInt(parts[1], 10);
     if (isNaN(ts) || Date.now() - ts > 30 * 24 * 60 * 60 * 1000) return null;

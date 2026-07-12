@@ -218,13 +218,19 @@ function initSchema(db: Database.Database): void {
 
   try {
     db.exec("ALTER TABLE before_after_pairs ADD COLUMN before_taken_at TEXT");
-  } catch { /* already exists */ }
+  } catch {
+    /* already exists */
+  }
   try {
     db.exec("ALTER TABLE before_after_pairs ADD COLUMN after_taken_at TEXT");
-  } catch { /* already exists */ }
+  } catch {
+    /* already exists */
+  }
   try {
     db.exec("ALTER TABLE teams ADD COLUMN manage_token TEXT NOT NULL DEFAULT ''");
-  } catch { /* already exists */ }
+  } catch {
+    /* already exists */
+  }
 
   const insertMeta = db.prepare("INSERT OR IGNORE INTO meta (key, value) VALUES (?, ?)");
   insertMeta.run("eventYear", new Date().getFullYear().toString());
@@ -232,19 +238,25 @@ function initSchema(db: Database.Database): void {
   insertMeta.run("lastUpdated", new Date().toISOString());
   insertMeta.run("eventTimezone", "America/Vancouver");
 
-  const insertSection = db.prepare("INSERT OR IGNORE INTO photo_sections (section, enabled) VALUES (?, 0)");
+  const insertSection = db.prepare(
+    "INSERT OR IGNORE INTO photo_sections (section, enabled) VALUES (?, 0)"
+  );
   insertSection.run("event");
   insertSection.run("teams");
   insertSection.run("before_after");
 
-  const { ecc } = db.prepare("SELECT COUNT(*) as ecc FROM event_config WHERE id = 1").get() as { ecc: number };
+  const { ecc } = db.prepare("SELECT COUNT(*) as ecc FROM event_config WHERE id = 1").get() as {
+    ecc: number;
+  };
   if (ecc === 0) {
     const eventJsonPath = path.join(process.cwd(), "content", "event.json");
     if (fs.existsSync(eventJsonPath)) {
       try {
         const raw = fs.readFileSync(eventJsonPath, "utf-8");
         db.prepare("INSERT OR IGNORE INTO event_config (id, data) VALUES (1, ?)").run(raw);
-      } catch { /* seeding failed */ }
+      } catch {
+        /* seeding failed */
+      }
     }
   }
 
@@ -253,7 +265,9 @@ function initSchema(db: Database.Database): void {
     const schedJsonPath = path.join(process.cwd(), "content", "schedule.json");
     if (fs.existsSync(schedJsonPath)) {
       try {
-        const raw = JSON.parse(fs.readFileSync(schedJsonPath, "utf-8")) as { items: ScheduleItem[] };
+        const raw = JSON.parse(fs.readFileSync(schedJsonPath, "utf-8")) as {
+          items: ScheduleItem[];
+        };
         if (Array.isArray(raw.items)) {
           const insertSched = db.prepare(`
             INSERT INTO schedule_items (time, time_minutes, title, description, category)
@@ -278,7 +292,9 @@ function initSchema(db: Database.Database): void {
     const sponsorsJsonPath = path.join(process.cwd(), "content", "sponsors.json");
     if (fs.existsSync(sponsorsJsonPath)) {
       try {
-        const raw = JSON.parse(fs.readFileSync(sponsorsJsonPath, "utf-8")) as { tiers: SponsorTier[] };
+        const raw = JSON.parse(fs.readFileSync(sponsorsJsonPath, "utf-8")) as {
+          tiers: SponsorTier[];
+        };
         if (Array.isArray(raw.tiers)) {
           const insertTier = db.prepare(
             "INSERT INTO sponsor_tiers (name, color, sort_order) VALUES (@name, @color, @sort_order)"
@@ -290,9 +306,17 @@ function initSchema(db: Database.Database): void {
           db.transaction(() => {
             for (let ti = 0; ti < raw.tiers.length; ti++) {
               const tierColor = colorByName[raw.tiers[ti].name.toLowerCase()] ?? "silver";
-              const { lastInsertRowid } = insertTier.run({ name: raw.tiers[ti].name, color: tierColor, sort_order: ti });
+              const { lastInsertRowid } = insertTier.run({
+                name: raw.tiers[ti].name,
+                color: tierColor,
+                sort_order: ti,
+              });
               for (let si = 0; si < raw.tiers[ti].sponsors.length; si++) {
-                insertSponsor.run({ tier_id: lastInsertRowid, sort_order: si, ...raw.tiers[ti].sponsors[si] });
+                insertSponsor.run({
+                  tier_id: lastInsertRowid,
+                  sort_order: si,
+                  ...raw.tiers[ti].sponsors[si],
+                });
               }
             }
           })();
@@ -302,11 +326,11 @@ function initSchema(db: Database.Database): void {
       }
     }
   }
-
 }
 
 export function getEventConfig(db: Database.Database): EventConfig {
-  const row = db.prepare("SELECT data FROM event_config WHERE id = 1").get() as { data: string } | undefined;
+  const row = db.prepare("SELECT data FROM event_config WHERE id = 1").get() as
+    { data: string } | undefined;
   if (!row) {
     const fallback = path.join(process.cwd(), "content", "event.json");
     return JSON.parse(fs.readFileSync(fallback, "utf-8")) as EventConfig;
@@ -315,7 +339,9 @@ export function getEventConfig(db: Database.Database): EventConfig {
 }
 
 export function saveEventConfig(db: Database.Database, config: EventConfig): EventConfig {
-  db.prepare("INSERT OR REPLACE INTO event_config (id, data) VALUES (1, ?)").run(JSON.stringify(config));
+  db.prepare("INSERT OR REPLACE INTO event_config (id, data) VALUES (1, ?)").run(
+    JSON.stringify(config)
+  );
   return config;
 }
 
@@ -327,10 +353,7 @@ export function getAllScheduleItems(db: Database.Database): ScheduleItem[] {
     .all() as ScheduleItem[];
 }
 
-export function saveScheduleItems(
-  db: Database.Database,
-  items: ScheduleItem[]
-): ScheduleItem[] {
+export function saveScheduleItems(db: Database.Database, items: ScheduleItem[]): ScheduleItem[] {
   const sorted = [...items].sort(
     (a, b) => parseScheduleMinutes(a.time) - parseScheduleMinutes(b.time)
   );
@@ -376,7 +399,8 @@ export function getAllSponsors(db: Database.Database): { tiers: SponsorTier[] } 
 
 export function getTeamByToken(db: Database.Database, token: string): Team | null {
   if (!token) return null;
-  const row = db.prepare("SELECT * FROM teams WHERE manage_token = ?").get(token) as Team | undefined;
+  const row = db.prepare("SELECT * FROM teams WHERE manage_token = ?").get(token) as
+    Team | undefined;
   return row ?? null;
 }
 
@@ -384,9 +408,7 @@ export function getShiftsForTeam(db: Database.Database, teamId: string): TeamShi
   const shifts = db
     .prepare("SELECT * FROM team_shifts WHERE team_id = ? ORDER BY start_min ASC")
     .all(teamId) as TeamShift[];
-  const getSeats = db.prepare(
-    "SELECT * FROM shift_seats WHERE shift_id = ? ORDER BY seat_pos ASC"
-  );
+  const getSeats = db.prepare("SELECT * FROM shift_seats WHERE shift_id = ? ORDER BY seat_pos ASC");
   return shifts.map((shift) => ({
     ...shift,
     seats: getSeats.all(shift.id) as ShiftSeat[],
@@ -398,14 +420,16 @@ export function upsertShift(
   shift: { id: string; team_id: string; start_min: number; end_min: number; boat_type: BoatType }
 ): TeamShift {
   const now = new Date().toISOString();
-  db.prepare(`
+  db.prepare(
+    `
     INSERT INTO team_shifts (id, team_id, start_min, end_min, boat_type, created_at)
     VALUES (@id, @team_id, @start_min, @end_min, @boat_type, @created_at)
     ON CONFLICT(id) DO UPDATE SET
       start_min = excluded.start_min,
       end_min   = excluded.end_min,
       boat_type = excluded.boat_type
-  `).run({ ...shift, created_at: now });
+  `
+  ).run({ ...shift, created_at: now });
   return db.prepare("SELECT * FROM team_shifts WHERE id = ?").get(shift.id) as TeamShift;
 }
 
@@ -444,7 +468,11 @@ export function saveSponsors(
       "INSERT INTO sponsors (tier_id, name, url, logo, sort_order) VALUES (@tier_id, @name, @url, @logo, @sort_order)"
     );
     for (let ti = 0; ti < tiers.length; ti++) {
-      const { lastInsertRowid } = insertTier.run({ name: tiers[ti].name, color: tiers[ti].color ?? "silver", sort_order: ti });
+      const { lastInsertRowid } = insertTier.run({
+        name: tiers[ti].name,
+        color: tiers[ti].color ?? "silver",
+        sort_order: ti,
+      });
       for (let si = 0; si < tiers[ti].sponsors.length; si++) {
         insertSponsor.run({ tier_id: lastInsertRowid, sort_order: si, ...tiers[ti].sponsors[si] });
       }

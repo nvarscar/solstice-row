@@ -1,5 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getCredentials, verifyPassword, createToken, isLegacyHash, hashPassword, saveCredentials } from "@/lib/auth";
+import {
+  getCredentials,
+  verifyPassword,
+  createToken,
+  isLegacyHash,
+  hashPassword,
+  saveCredentials,
+} from "@/lib/auth";
 
 export async function POST(request: NextRequest) {
   const { username, password } = await request.json();

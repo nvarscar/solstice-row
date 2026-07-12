@@ -4,11 +4,7 @@ import ManagePage from "./ManagePage";
 
 export const dynamic = "force-dynamic";
 
-export default async function TeamManagePage({
-  params,
-}: {
-  params: Promise<{ token: string }>;
-}) {
+export default async function TeamManagePage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   const db = getDb();
   const team = getTeamByToken(db, token);
@@ -17,12 +13,5 @@ export default async function TeamManagePage({
   const eventConfig = getEventConfig(db);
   const shifts = getShiftsForTeam(db, team.id);
 
-  return (
-    <ManagePage
-      token={token}
-      team={team}
-      eventConfig={eventConfig}
-      initialShifts={shifts}
-    />
-  );
+  return <ManagePage token={token} team={team} eventConfig={eventConfig} initialShifts={shifts} />;
 }

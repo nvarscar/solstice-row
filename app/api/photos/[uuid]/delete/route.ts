@@ -4,11 +4,7 @@ import fs from "fs";
 import path from "path";
 import { getCredentials, verifyToken } from "@/lib/auth";
 import { getDb } from "@/lib/db";
-import {
-  deleteEventPhoto,
-  deleteTeamPhoto,
-  deleteBeforeAfterPair,
-} from "@/lib/db-photos";
+import { deleteEventPhoto, deleteTeamPhoto, deleteBeforeAfterPair } from "@/lib/db-photos";
 
 async function isAuthenticated(): Promise<boolean> {
   const cookieStore = await cookies();

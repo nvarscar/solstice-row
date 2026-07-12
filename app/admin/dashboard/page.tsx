@@ -197,7 +197,9 @@ function TeamEditCard({
   const [linkCopied, setLinkCopied] = useState(false);
 
   const [origin, setOrigin] = useState("");
-  useEffect(() => { setOrigin(window.location.origin); }, []);
+  useEffect(() => {
+    setOrigin(window.location.origin);
+  }, []);
   const manageUrl = team.manage_token ? `${origin}/team/${team.manage_token}` : null;
 
   return (
@@ -261,7 +263,11 @@ function TeamEditCard({
               disabled={isSaving}
               className="flex items-center gap-1 px-3 py-1.5 bg-solstice-gold text-forest-950 text-xs font-bold rounded-lg hover:bg-solstice-gold-light disabled:opacity-50 transition-colors"
             >
-              {isSaving ? <Loader2 className="w-3 h-3 animate-spin" /> : <Save className="w-3 h-3" />}
+              {isSaving ? (
+                <Loader2 className="w-3 h-3 animate-spin" />
+              ) : (
+                <Save className="w-3 h-3" />
+              )}
               Save
             </button>
           )}
@@ -289,7 +295,11 @@ function TeamEditCard({
             className="flex-shrink-0 p-1.5 rounded-lg hover:bg-white/10 text-forest-400 hover:text-white transition-colors"
             title="Copy management link"
           >
-            {linkCopied ? <Check className="w-3.5 h-3.5 text-green-400" /> : <Copy className="w-3.5 h-3.5" />}
+            {linkCopied ? (
+              <Check className="w-3.5 h-3.5 text-green-400" />
+            ) : (
+              <Copy className="w-3.5 h-3.5" />
+            )}
           </button>
           <a
             href={manageUrl}
@@ -302,16 +312,13 @@ function TeamEditCard({
           </a>
         </div>
       ) : (
-        <p className="text-forest-600 text-xs">No management token — registered before this feature.</p>
+        <p className="text-forest-600 text-xs">
+          No management token — registered before this feature.
+        </p>
       )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <Field
-          label="Team Name"
-          value={team.name}
-          onChange={(v) => onChange("name", v)}
-          required
-        />
+        <Field label="Team Name" value={team.name} onChange={(v) => onChange("name", v)} required />
         <Field
           label="Club / Organization"
           value={team.club}
@@ -339,14 +346,24 @@ function TeamEditCard({
           label="Number of Members"
           value={membersDraft ?? String(team.members)}
           onChange={(v) => setMembersDraft(v)}
-          onBlur={() => { if (membersDraft !== null) { onChange("members", parseInt(membersDraft) || 1); setMembersDraft(null); } }}
+          onBlur={() => {
+            if (membersDraft !== null) {
+              onChange("members", parseInt(membersDraft) || 1);
+              setMembersDraft(null);
+            }
+          }}
           type="number"
         />
         <Field
           label="Pledge Rate ($ / km)"
           value={pledgeDraft ?? String(team.pledgePerKm)}
           onChange={(v) => setPledgeDraft(v)}
-          onBlur={() => { if (pledgeDraft !== null) { onChange("pledgePerKm", parseFloat(pledgeDraft) || 0); setPledgeDraft(null); } }}
+          onBlur={() => {
+            if (pledgeDraft !== null) {
+              onChange("pledgePerKm", parseFloat(pledgeDraft) || 0);
+              setPledgeDraft(null);
+            }
+          }}
           type="number"
           placeholder="0.00"
         />
@@ -362,13 +379,7 @@ function TeamEditCard({
   );
 }
 
-function TierColorSelect({
-  value,
-  onChange,
-}: {
-  value: string;
-  onChange: (id: string) => void;
-}) {
+function TierColorSelect({ value, onChange }: { value: string; onChange: (id: string) => void }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -393,7 +404,12 @@ function TierColorSelect({
       >
         <span className={clsx("w-3.5 h-3.5 rounded-sm flex-shrink-0", selected.swatch)} />
         <span>{selected.label}</span>
-        <ChevronDown className={clsx("w-3.5 h-3.5 text-forest-400 ml-0.5 transition-transform", open && "rotate-180")} />
+        <ChevronDown
+          className={clsx(
+            "w-3.5 h-3.5 text-forest-400 ml-0.5 transition-transform",
+            open && "rotate-180"
+          )}
+        />
       </button>
       {open && (
         <div className="absolute z-50 top-full mt-1 left-0 card-glass border border-white/20 rounded-lg overflow-hidden shadow-xl py-1 min-w-[120px]">
@@ -401,12 +417,13 @@ function TierColorSelect({
             <button
               key={c.id}
               type="button"
-              onClick={() => { onChange(c.id); setOpen(false); }}
+              onClick={() => {
+                onChange(c.id);
+                setOpen(false);
+              }}
               className={clsx(
                 "w-full flex items-center gap-2.5 px-3 py-1.5 text-sm transition-colors",
-                value === c.id
-                  ? "bg-white/15 text-white"
-                  : "text-forest-200 hover:bg-white/10"
+                value === c.id ? "bg-white/15 text-white" : "text-forest-200 hover:bg-white/10"
               )}
             >
               <span className={clsx("w-3.5 h-3.5 rounded-sm flex-shrink-0", c.swatch)} />
@@ -605,7 +622,9 @@ export default function DashboardPage() {
     type: null,
   });
   const [addDelta, setAddDelta] = useState<Record<string, { boatM: string; ergM: string }>>({});
-  const [metricsDraft, setMetricsDraft] = useState<Record<string, { boatM?: string; ergM?: string }>>({});
+  const [metricsDraft, setMetricsDraft] = useState<
+    Record<string, { boatM?: string; ergM?: string }>
+  >({});
   const [sortBy, setSortBy] = useState<"name" | "distance">("name");
   const dirtyRef = useRef(new Set<string>());
   const anyDirtyRef = useRef(false);
@@ -617,19 +636,28 @@ export default function DashboardPage() {
   const [scheduleLoaded, setScheduleLoaded] = useState(false);
   const [scheduleSaving, setScheduleSaving] = useState(false);
   const [scheduleDirty, setScheduleDirty] = useState(false);
-  const [scheduleStatus, setScheduleStatus] = useState<{ msg: string; type: "ok" | "err" | null }>({ msg: "", type: null });
+  const [scheduleStatus, setScheduleStatus] = useState<{ msg: string; type: "ok" | "err" | null }>({
+    msg: "",
+    type: null,
+  });
 
   const [sponsorTiers, setSponsorTiers] = useState<SponsorTier[]>([]);
   const [sponsorsLoaded, setSponsorsLoaded] = useState(false);
   const [sponsorsSaving, setSponsorsSaving] = useState(false);
   const [sponsorsDirty, setSponsorsDirty] = useState(false);
-  const [sponsorsStatus, setSponsorsStatus] = useState<{ msg: string; type: "ok" | "err" | null }>({ msg: "", type: null });
+  const [sponsorsStatus, setSponsorsStatus] = useState<{ msg: string; type: "ok" | "err" | null }>({
+    msg: "",
+    type: null,
+  });
 
   const [eventDraft, setEventDraft] = useState<EventConfig | null>(null);
   const [eventLoaded, setEventLoaded] = useState(false);
   const [eventSaving, setEventSaving] = useState(false);
   const [eventDirty, setEventDirty] = useState(false);
-  const [eventStatus, setEventStatus] = useState<{ msg: string; type: "ok" | "err" | null }>({ msg: "", type: null });
+  const [eventStatus, setEventStatus] = useState<{ msg: string; type: "ok" | "err" | null }>({
+    msg: "",
+    type: null,
+  });
 
   function markDirty(id: string) {
     dirtyRef.current = new Set(dirtyRef.current).add(id);
@@ -650,7 +678,8 @@ export default function DashboardPage() {
   function handleTabChange(newTab: Tab) {
     if (newTab === tab) return;
     const dirty: string[] = [];
-    if (dirtyTeamIds.size > 0) dirty.push(`${dirtyTeamIds.size} team${dirtyTeamIds.size > 1 ? "s" : ""}`);
+    if (dirtyTeamIds.size > 0)
+      dirty.push(`${dirtyTeamIds.size} team${dirtyTeamIds.size > 1 ? "s" : ""}`);
     if (scheduleDirty) dirty.push("schedule");
     if (sponsorsDirty) dirty.push("sponsors");
     if (eventDirty) dirty.push("event settings");
@@ -659,11 +688,25 @@ export default function DashboardPage() {
         dirty.length === 1
           ? dirty[0]
           : `${dirty.slice(0, -1).join(", ")} and ${dirty[dirty.length - 1]}`;
-      if (!confirm(`You have unsaved changes to ${joined}. Switch tabs and discard these changes?`)) return;
-      if (dirtyTeamIds.size > 0) { clearAllDirty(); setMetricsDraft({}); setAddDelta({}); }
-      if (scheduleDirty) { setScheduleDirty(false); setScheduleLoaded(false); }
-      if (sponsorsDirty) { setSponsorsDirty(false); setSponsorsLoaded(false); }
-      if (eventDirty) { setEventDirty(false); setEventLoaded(false); }
+      if (!confirm(`You have unsaved changes to ${joined}. Switch tabs and discard these changes?`))
+        return;
+      if (dirtyTeamIds.size > 0) {
+        clearAllDirty();
+        setMetricsDraft({});
+        setAddDelta({});
+      }
+      if (scheduleDirty) {
+        setScheduleDirty(false);
+        setScheduleLoaded(false);
+      }
+      if (sponsorsDirty) {
+        setSponsorsDirty(false);
+        setSponsorsLoaded(false);
+      }
+      if (eventDirty) {
+        setEventDirty(false);
+        setEventLoaded(false);
+      }
     }
     setTab(newTab);
   }
@@ -681,11 +724,19 @@ export default function DashboardPage() {
 
   const loadTeams = useCallback(async () => {
     if (dirtyRef.current.size > 0) {
-      if (!confirm(`You have unsaved changes on ${dirtyRef.current.size} team(s). Reload and lose them?`)) return;
+      if (
+        !confirm(
+          `You have unsaved changes on ${dirtyRef.current.size} team(s). Reload and lose them?`
+        )
+      )
+        return;
     }
     try {
       const res = await fetch("/api/content/teams");
-      if (res.status === 401) { router.push("/admin/login"); return; }
+      if (res.status === 401) {
+        router.push("/admin/login");
+        return;
+      }
       setTeamsData(await res.json());
       clearAllDirty();
       setMetricsDraft({});
@@ -698,7 +749,10 @@ export default function DashboardPage() {
   const loadSchedule = useCallback(async () => {
     try {
       const res = await fetch("/api/content/schedule");
-      if (res.status === 401) { router.push("/admin/login"); return; }
+      if (res.status === 401) {
+        router.push("/admin/login");
+        return;
+      }
       const data = await res.json();
       setScheduleItems(data.items ?? []);
       setScheduleLoaded(true);
@@ -711,7 +765,10 @@ export default function DashboardPage() {
   const loadSponsors = useCallback(async () => {
     try {
       const res = await fetch("/api/content/sponsors");
-      if (res.status === 401) { router.push("/admin/login"); return; }
+      if (res.status === 401) {
+        router.push("/admin/login");
+        return;
+      }
       const data = await res.json();
       setSponsorTiers(data.tiers ?? []);
       setSponsorsLoaded(true);
@@ -724,7 +781,10 @@ export default function DashboardPage() {
   const loadEventConfig = useCallback(async () => {
     try {
       const res = await fetch("/api/content/event");
-      if (res.status === 401) { router.push("/admin/login"); return; }
+      if (res.status === 401) {
+        router.push("/admin/login");
+        return;
+      }
       setEventDraft(await res.json());
       setEventLoaded(true);
       setEventDirty(false);
@@ -733,7 +793,9 @@ export default function DashboardPage() {
     }
   }, [router]);
 
-  useEffect(() => { loadTeams(); }, [loadTeams]);
+  useEffect(() => {
+    loadTeams();
+  }, [loadTeams]);
 
   useEffect(() => {
     if (tab === "schedule" && !scheduleLoaded) loadSchedule();
@@ -747,7 +809,9 @@ export default function DashboardPage() {
     if (tab === "settings" && !eventLoaded) loadEventConfig();
   }, [tab, eventLoaded, loadEventConfig]);
 
-  useEffect(() => { setStatus({ msg: "", type: null }); }, [tab]);
+  useEffect(() => {
+    setStatus({ msg: "", type: null });
+  }, [tab]);
 
   useEffect(() => {
     anyDirtyRef.current = dirtyTeamIds.size > 0 || scheduleDirty || sponsorsDirty || eventDirty;
@@ -777,11 +841,13 @@ export default function DashboardPage() {
     const committed = isNaN(val) ? 0 : Math.max(0, val);
     setTeamsData({
       ...teamsData,
-      teams: teamsData.teams.map((t) =>
-        t.id === id ? { ...t, [field]: committed } : t
-      ),
+      teams: teamsData.teams.map((t) => (t.id === id ? { ...t, [field]: committed } : t)),
     });
-    setMetricsDraft((prev) => { const next = { ...prev }; if (next[id]) delete next[id][field]; return next; });
+    setMetricsDraft((prev) => {
+      const next = { ...prev };
+      if (next[id]) delete next[id][field];
+      return next;
+    });
     markDirty(id);
   }
 
@@ -803,9 +869,7 @@ export default function DashboardPage() {
     if (!teamsData) return;
     setTeamsData({
       ...teamsData,
-      teams: teamsData.teams.map((t) =>
-        t.id === id ? { ...t, [field]: value } : t
-      ),
+      teams: teamsData.teams.map((t) => (t.id === id ? { ...t, [field]: value } : t)),
     });
     markDirty(id);
   }
@@ -819,7 +883,14 @@ export default function DashboardPage() {
       });
       if (res.ok) {
         setTeamsData((prev) =>
-          prev ? { ...prev, teams: prev.teams.map((t) => t.id === id ? { ...t, status: "approved" as const } : t) } : prev
+          prev
+            ? {
+                ...prev,
+                teams: prev.teams.map((t) =>
+                  t.id === id ? { ...t, status: "approved" as const } : t
+                ),
+              }
+            : prev
         );
       } else {
         setStatus({ msg: "Failed to approve team", type: "err" });
@@ -838,7 +909,14 @@ export default function DashboardPage() {
       });
       if (res.ok) {
         setTeamsData((prev) =>
-          prev ? { ...prev, teams: prev.teams.map((t) => t.id === id ? { ...t, status: "pending" as const } : t) } : prev
+          prev
+            ? {
+                ...prev,
+                teams: prev.teams.map((t) =>
+                  t.id === id ? { ...t, status: "pending" as const } : t
+                ),
+              }
+            : prev
         );
       } else {
         setStatus({ msg: "Failed to unapprove team", type: "err" });
@@ -888,17 +966,33 @@ export default function DashboardPage() {
         setTeamsData((prev) =>
           prev ? { ...prev, teams: prev.teams.map((t) => (t.id === id ? effectiveTeam : t)) } : prev
         );
-        setMetricsDraft((prev) => { const next = { ...prev }; delete next[id]; return next; });
+        setMetricsDraft((prev) => {
+          const next = { ...prev };
+          delete next[id];
+          return next;
+        });
         clearDirty(id);
         setTeamSaveStatus((prev) => ({ ...prev, [id]: "ok" }));
-        setTimeout(() => setTeamSaveStatus((prev) => { const next = { ...prev }; delete next[id]; return next; }), 2000);
+        setTimeout(
+          () =>
+            setTeamSaveStatus((prev) => {
+              const next = { ...prev };
+              delete next[id];
+              return next;
+            }),
+          2000
+        );
       } else {
         setTeamSaveStatus((prev) => ({ ...prev, [id]: "err" }));
       }
     } catch {
       setTeamSaveStatus((prev) => ({ ...prev, [id]: "err" }));
     }
-    setSavingTeamIds((prev) => { const next = new Set(prev); next.delete(id); return next; });
+    setSavingTeamIds((prev) => {
+      const next = new Set(prev);
+      next.delete(id);
+      return next;
+    });
   }
 
   async function saveAllDirty() {
@@ -1065,9 +1159,7 @@ export default function DashboardPage() {
             : a.name.localeCompare(b.name)
         )
     : [];
-  const pendingTeams = teamsData
-    ? teamsData.teams.filter((t) => t.status === "pending")
-    : [];
+  const pendingTeams = teamsData ? teamsData.teams.filter((t) => t.status === "pending") : [];
 
   return (
     <div className="min-h-screen admin-bg">
@@ -1171,7 +1263,12 @@ export default function DashboardPage() {
                 </div>
                 <div className="flex gap-2">
                   <ReloadBtn onClick={loadTeams} />
-                  <SaveBtn label="Save & Publish" dirty={dirtyTeamIds.size > 0} saving={saving} onClick={saveAllDirty} />
+                  <SaveBtn
+                    label="Save & Publish"
+                    dirty={dirtyTeamIds.size > 0}
+                    saving={saving}
+                    onClick={saveAllDirty}
+                  />
                 </div>
               </div>
             </div>
@@ -1186,7 +1283,10 @@ export default function DashboardPage() {
               <div className="card-glass rounded-2xl p-12 text-center">
                 <p className="text-forest-300">
                   No approved teams yet. Approve teams in the{" "}
-                  <button onClick={() => handleTabChange("teams")} className="text-solstice-gold underline">
+                  <button
+                    onClick={() => handleTabChange("teams")}
+                    className="text-solstice-gold underline"
+                  >
                     Teams tab
                   </button>
                   .
@@ -1236,7 +1336,11 @@ export default function DashboardPage() {
                               type="text"
                               inputMode="numeric"
                               pattern="[0-9]*"
-                              value={metricsDraft[team.id]?.[field] !== undefined ? metricsDraft[team.id][field] : String(team[field])}
+                              value={
+                                metricsDraft[team.id]?.[field] !== undefined
+                                  ? metricsDraft[team.id][field]
+                                  : String(team[field])
+                              }
                               onChange={(e) => updateMeters(team.id, field, e.target.value)}
                               onBlur={() => commitMeters(team.id, field)}
                               className="w-full bg-white/10 border border-white/20 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:ring-1 focus:ring-solstice-gold/50"
@@ -1254,7 +1358,9 @@ export default function DashboardPage() {
                                     [team.id]: { ...prev[team.id], [field]: e.target.value },
                                   }))
                                 }
-                                onKeyDown={(e) => { if (e.key === "Enter") addMeters(team.id, field); }}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter") addMeters(team.id, field);
+                                }}
                                 className="flex-1 min-w-0 bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-white text-xs placeholder-white/25 focus:outline-none focus:ring-1 focus:ring-solstice-gold/30 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                               />
                               <button
@@ -1287,7 +1393,8 @@ export default function DashboardPage() {
             )}
 
             <p className="text-forest-500 text-xs text-center">
-              Edit values directly or type in &quot;+ Add&quot; to increment. Press Enter or click &quot;+ Add&quot; to apply.
+              Edit values directly or type in &quot;+ Add&quot; to increment. Press Enter or click
+              &quot;+ Add&quot; to apply.
             </p>
           </div>
         )}
@@ -1299,7 +1406,12 @@ export default function DashboardPage() {
               <h2 className="text-white text-xl font-bold">Team Registrations</h2>
               <div className="flex gap-2">
                 <ReloadBtn onClick={loadTeams} />
-                <SaveBtn label="Save Changes" dirty={dirtyTeamIds.size > 0} saving={saving} onClick={saveAllDirty} />
+                <SaveBtn
+                  label="Save Changes"
+                  dirty={dirtyTeamIds.size > 0}
+                  saving={saving}
+                  onClick={saveAllDirty}
+                />
               </div>
             </div>
 
@@ -1390,8 +1502,13 @@ export default function DashboardPage() {
               <div className="flex items-center gap-2 flex-wrap">
                 <button
                   onClick={() => {
-                    if (scheduleDirty && !confirm("You have unsaved schedule changes. Reload and discard them?")) return;
-                    setScheduleLoaded(false); loadSchedule();
+                    if (
+                      scheduleDirty &&
+                      !confirm("You have unsaved schedule changes. Reload and discard them?")
+                    )
+                      return;
+                    setScheduleLoaded(false);
+                    loadSchedule();
                   }}
                   className="flex items-center gap-1.5 px-3 py-2 card-glass rounded-lg text-forest-200 text-sm hover:bg-white/10 transition-colors"
                 >
@@ -1404,14 +1521,20 @@ export default function DashboardPage() {
                     disabled={scheduleSaving}
                     className="flex items-center gap-1.5 px-4 py-2 bg-solstice-gold text-forest-950 rounded-lg text-sm font-bold hover:bg-solstice-gold-light disabled:opacity-50 transition-colors"
                   >
-                    {scheduleSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                    {scheduleSaving ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <Save className="w-4 h-4" />
+                    )}
                     Save Timeline
                   </button>
                 )}
               </div>
             </div>
 
-            {scheduleStatus.msg && <StatusBadge msg={scheduleStatus.msg} type={scheduleStatus.type} />}
+            {scheduleStatus.msg && (
+              <StatusBadge msg={scheduleStatus.msg} type={scheduleStatus.type} />
+            )}
 
             {!scheduleLoaded ? (
               <div className="flex items-center justify-center py-16">
@@ -1468,15 +1591,21 @@ export default function DashboardPage() {
                 <h2 className="text-white text-xl font-bold">Sponsors</h2>
                 <p className="text-forest-400 text-xs mt-0.5">
                   {sponsorTiers.reduce((n, t) => n + t.sponsors.length, 0)} sponsor
-                  {sponsorTiers.reduce((n, t) => n + t.sponsors.length, 0) !== 1 ? "s" : ""} across{" "}
-                  {sponsorTiers.length} tier{sponsorTiers.length !== 1 ? "s" : ""}
+                  {sponsorTiers.reduce((n, t) => n + t.sponsors.length, 0) !== 1
+                    ? "s"
+                    : ""} across {sponsorTiers.length} tier{sponsorTiers.length !== 1 ? "s" : ""}
                 </p>
               </div>
               <div className="flex items-center gap-2 flex-wrap">
                 <button
                   onClick={() => {
-                    if (sponsorsDirty && !confirm("You have unsaved sponsor changes. Reload and discard them?")) return;
-                    setSponsorsLoaded(false); loadSponsors();
+                    if (
+                      sponsorsDirty &&
+                      !confirm("You have unsaved sponsor changes. Reload and discard them?")
+                    )
+                      return;
+                    setSponsorsLoaded(false);
+                    loadSponsors();
                   }}
                   className="flex items-center gap-1.5 px-3 py-2 card-glass rounded-lg text-forest-200 text-sm hover:bg-white/10 transition-colors"
                 >
@@ -1489,14 +1618,20 @@ export default function DashboardPage() {
                     disabled={sponsorsSaving}
                     className="flex items-center gap-1.5 px-4 py-2 bg-solstice-gold text-forest-950 rounded-lg text-sm font-bold hover:bg-solstice-gold-light disabled:opacity-50 transition-colors"
                   >
-                    {sponsorsSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                    {sponsorsSaving ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <Save className="w-4 h-4" />
+                    )}
                     Save Sponsors
                   </button>
                 )}
               </div>
             </div>
 
-            {sponsorsStatus.msg && <StatusBadge msg={sponsorsStatus.msg} type={sponsorsStatus.type} />}
+            {sponsorsStatus.msg && (
+              <StatusBadge msg={sponsorsStatus.msg} type={sponsorsStatus.type} />
+            )}
 
             {!sponsorsLoaded ? (
               <div className="flex items-center justify-center py-16">
@@ -1614,13 +1749,20 @@ export default function DashboardPage() {
             <div className="flex items-start justify-between gap-2 flex-wrap">
               <div>
                 <h2 className="text-white text-xl font-bold">Event Settings</h2>
-                <p className="text-forest-400 text-xs mt-0.5">Registration, event details, and content</p>
+                <p className="text-forest-400 text-xs mt-0.5">
+                  Registration, event details, and content
+                </p>
               </div>
               <div className="flex items-center gap-2 flex-wrap">
                 <button
                   onClick={() => {
-                    if (eventDirty && !confirm("You have unsaved event settings changes. Reload and discard them?")) return;
-                    setEventLoaded(false); loadEventConfig();
+                    if (
+                      eventDirty &&
+                      !confirm("You have unsaved event settings changes. Reload and discard them?")
+                    )
+                      return;
+                    setEventLoaded(false);
+                    loadEventConfig();
                   }}
                   className="flex items-center gap-1.5 px-3 py-2 card-glass rounded-lg text-forest-200 text-sm hover:bg-white/10 transition-colors"
                 >
@@ -1633,7 +1775,11 @@ export default function DashboardPage() {
                     disabled={eventSaving}
                     className="flex items-center gap-1.5 px-4 py-2 bg-solstice-gold text-forest-950 rounded-lg text-sm font-bold hover:bg-solstice-gold-light disabled:opacity-50 transition-colors"
                   >
-                    {eventSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                    {eventSaving ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <Save className="w-4 h-4" />
+                    )}
                     Save Changes
                   </button>
                 )}
@@ -1646,119 +1792,219 @@ export default function DashboardPage() {
               <div className="flex items-center justify-center py-16">
                 <Loader2 className="w-6 h-6 animate-spin text-forest-400" />
               </div>
-            ) : eventDraft && (
-              <div className="space-y-6">
-
-                {/* Registration */}
-                <div className="card-glass rounded-2xl p-6 space-y-4">
-                  <h3 className="text-forest-300 text-xs font-semibold uppercase tracking-wide">Registration</h3>
-                  <div className="flex items-center justify-between gap-4">
-                    <div>
-                      <p className="text-white font-semibold text-sm">Accept Registrations</p>
-                      <p className="text-forest-400 text-xs mt-0.5">
-                        {eventDraft.registrationOpen
-                          ? "Open — register button visible on site"
-                          : "Closed — register button hidden from site"}
-                      </p>
-                    </div>
-                    <button
-                      onClick={toggleRegistration}
-                      disabled={eventSaving}
-                      aria-label="Toggle registration"
-                      className={clsx(
-                        "relative inline-flex h-7 w-12 flex-shrink-0 items-center rounded-full border-2 transition-colors duration-200 focus:outline-none disabled:opacity-50",
-                        eventDraft.registrationOpen
-                          ? "bg-green-500 border-green-500"
-                          : "bg-white/20 border-white/20"
-                      )}
-                    >
-                      <span
+            ) : (
+              eventDraft && (
+                <div className="space-y-6">
+                  {/* Registration */}
+                  <div className="card-glass rounded-2xl p-6 space-y-4">
+                    <h3 className="text-forest-300 text-xs font-semibold uppercase tracking-wide">
+                      Registration
+                    </h3>
+                    <div className="flex items-center justify-between gap-4">
+                      <div>
+                        <p className="text-white font-semibold text-sm">Accept Registrations</p>
+                        <p className="text-forest-400 text-xs mt-0.5">
+                          {eventDraft.registrationOpen
+                            ? "Open — register button visible on site"
+                            : "Closed — register button hidden from site"}
+                        </p>
+                      </div>
+                      <button
+                        onClick={toggleRegistration}
+                        disabled={eventSaving}
+                        aria-label="Toggle registration"
                         className={clsx(
-                          "inline-block h-5 w-5 rounded-full bg-white shadow transition-transform duration-200",
-                          eventDraft.registrationOpen ? "translate-x-5" : "translate-x-0.5"
+                          "relative inline-flex h-7 w-12 flex-shrink-0 items-center rounded-full border-2 transition-colors duration-200 focus:outline-none disabled:opacity-50",
+                          eventDraft.registrationOpen
+                            ? "bg-green-500 border-green-500"
+                            : "bg-white/20 border-white/20"
                         )}
+                      >
+                        <span
+                          className={clsx(
+                            "inline-block h-5 w-5 rounded-full bg-white shadow transition-transform duration-200",
+                            eventDraft.registrationOpen ? "translate-x-5" : "translate-x-0.5"
+                          )}
+                        />
+                      </button>
+                    </div>
+                    <Field
+                      label="Registration Deadline"
+                      value={eventDraft.registrationDeadline}
+                      onChange={(v) => updateEventDraft("registrationDeadline", v)}
+                      placeholder="e.g. June 18, 2026"
+                    />
+                  </div>
+
+                  {/* Event Info */}
+                  <div className="card-glass rounded-2xl p-6 space-y-4">
+                    <h3 className="text-forest-300 text-xs font-semibold uppercase tracking-wide">
+                      Event Info
+                    </h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <Field
+                        label="Event Name"
+                        value={eventDraft.name}
+                        onChange={(v) => updateEventDraft("name", v)}
+                        required
                       />
-                    </button>
-                  </div>
-                  <Field
-                    label="Registration Deadline"
-                    value={eventDraft.registrationDeadline}
-                    onChange={(v) => updateEventDraft("registrationDeadline", v)}
-                    placeholder="e.g. June 18, 2026"
-                  />
-                </div>
-
-                {/* Event Info */}
-                <div className="card-glass rounded-2xl p-6 space-y-4">
-                  <h3 className="text-forest-300 text-xs font-semibold uppercase tracking-wide">Event Info</h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <Field label="Event Name" value={eventDraft.name} onChange={(v) => updateEventDraft("name", v)} required />
-                    <Field label="Edition / Year" value={eventDraft.edition} onChange={(v) => updateEventDraft("edition", v)} />
-                    <Field label="Tagline" value={eventDraft.tagline} onChange={(v) => updateEventDraft("tagline", v)} />
-                    <Field label="Date" value={eventDraft.date} onChange={(v) => updateEventDraft("date", v)} placeholder="e.g. June 21, 2026" />
-                    <Field label="Sunrise Time" value={eventDraft.sunriseTime} onChange={(v) => updateEventDraft("sunriseTime", v)} placeholder="e.g. 5:11 AM" />
-                    <Field label="Sunset Time" value={eventDraft.sunsetTime} onChange={(v) => updateEventDraft("sunsetTime", v)} placeholder="e.g. 9:18 PM" />
-                    <Field label="Venue" value={eventDraft.venue} onChange={(v) => updateEventDraft("venue", v)} />
-                    <Field label="Location" value={eventDraft.location} onChange={(v) => updateEventDraft("location", v)} />
-                    <div className="sm:col-span-2">
-                      <Field label="Address" value={eventDraft.address} onChange={(v) => updateEventDraft("address", v)} />
+                      <Field
+                        label="Edition / Year"
+                        value={eventDraft.edition}
+                        onChange={(v) => updateEventDraft("edition", v)}
+                      />
+                      <Field
+                        label="Tagline"
+                        value={eventDraft.tagline}
+                        onChange={(v) => updateEventDraft("tagline", v)}
+                      />
+                      <Field
+                        label="Date"
+                        value={eventDraft.date}
+                        onChange={(v) => updateEventDraft("date", v)}
+                        placeholder="e.g. June 21, 2026"
+                      />
+                      <Field
+                        label="Sunrise Time"
+                        value={eventDraft.sunriseTime}
+                        onChange={(v) => updateEventDraft("sunriseTime", v)}
+                        placeholder="e.g. 5:11 AM"
+                      />
+                      <Field
+                        label="Sunset Time"
+                        value={eventDraft.sunsetTime}
+                        onChange={(v) => updateEventDraft("sunsetTime", v)}
+                        placeholder="e.g. 9:18 PM"
+                      />
+                      <Field
+                        label="Venue"
+                        value={eventDraft.venue}
+                        onChange={(v) => updateEventDraft("venue", v)}
+                      />
+                      <Field
+                        label="Location"
+                        value={eventDraft.location}
+                        onChange={(v) => updateEventDraft("location", v)}
+                      />
+                      <div className="sm:col-span-2">
+                        <Field
+                          label="Address"
+                          value={eventDraft.address}
+                          onChange={(v) => updateEventDraft("address", v)}
+                        />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <Field
+                          label="Hero Subtitle"
+                          value={eventDraft.heroSubtitle}
+                          onChange={(v) => updateEventDraft("heroSubtitle", v)}
+                        />
+                      </div>
                     </div>
-                    <div className="sm:col-span-2">
-                      <Field label="Hero Subtitle" value={eventDraft.heroSubtitle} onChange={(v) => updateEventDraft("heroSubtitle", v)} />
-                    </div>
                   </div>
-                </div>
 
-                {/* Content */}
-                <div className="card-glass rounded-2xl p-6 space-y-4">
-                  <h3 className="text-forest-300 text-xs font-semibold uppercase tracking-wide">Content</h3>
-                  <Field label="Description" value={eventDraft.description} onChange={(v) => updateEventDraft("description", v)} multiline rows={4} />
-                  <Field label="Cause" value={eventDraft.cause} onChange={(v) => updateEventDraft("cause", v)} />
-                  <Field label="Format / Rules" value={eventDraft.format} onChange={(v) => updateEventDraft("format", v)} multiline rows={4} />
-                </div>
-
-                {/* Links & Contact */}
-                <div className="card-glass rounded-2xl p-6 space-y-4">
-                  <h3 className="text-forest-300 text-xs font-semibold uppercase tracking-wide">Links &amp; Contact</h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <Field label="Donation URL" value={eventDraft.donationUrl} onChange={(v) => updateEventDraft("donationUrl", v)} type="url" placeholder="https://" />
-                    <Field label="Site URL" value={eventDraft.siteUrl} onChange={(v) => updateEventDraft("siteUrl", v)} type="url" placeholder="https://" />
-                    <Field label="Contact Email" value={eventDraft.contactEmail} onChange={(v) => updateEventDraft("contactEmail", v)} type="email" />
-                    <Field label="Contact Phone" value={eventDraft.contactPhone} onChange={(v) => updateEventDraft("contactPhone", v)} type="tel" />
+                  {/* Content */}
+                  <div className="card-glass rounded-2xl p-6 space-y-4">
+                    <h3 className="text-forest-300 text-xs font-semibold uppercase tracking-wide">
+                      Content
+                    </h3>
+                    <Field
+                      label="Description"
+                      value={eventDraft.description}
+                      onChange={(v) => updateEventDraft("description", v)}
+                      multiline
+                      rows={4}
+                    />
+                    <Field
+                      label="Cause"
+                      value={eventDraft.cause}
+                      onChange={(v) => updateEventDraft("cause", v)}
+                    />
+                    <Field
+                      label="Format / Rules"
+                      value={eventDraft.format}
+                      onChange={(v) => updateEventDraft("format", v)}
+                      multiline
+                      rows={4}
+                    />
                   </div>
-                </div>
 
-                {/* Awards & Amenities */}
-                <div className="card-glass rounded-2xl p-6 space-y-4">
-                  <h3 className="text-forest-300 text-xs font-semibold uppercase tracking-wide">Awards &amp; Amenities</h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-xs text-forest-300 mb-1">Prizes (one per line)</label>
-                      <textarea
-                        value={eventDraft.prizes.join("\n")}
-                        onChange={(e) => updateEventDraft("prizes", e.target.value.split("\n"))}
-                        rows={4}
-                        placeholder={"Best Team Name\nMost Kilometers\nMost Money Raised"}
-                        className="w-full bg-white/10 border border-white/20 rounded-lg px-3 py-2 text-white text-sm placeholder-white/30 focus:outline-none focus:ring-1 focus:ring-solstice-gold/50 resize-none"
+                  {/* Links & Contact */}
+                  <div className="card-glass rounded-2xl p-6 space-y-4">
+                    <h3 className="text-forest-300 text-xs font-semibold uppercase tracking-wide">
+                      Links &amp; Contact
+                    </h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <Field
+                        label="Donation URL"
+                        value={eventDraft.donationUrl}
+                        onChange={(v) => updateEventDraft("donationUrl", v)}
+                        type="url"
+                        placeholder="https://"
+                      />
+                      <Field
+                        label="Site URL"
+                        value={eventDraft.siteUrl}
+                        onChange={(v) => updateEventDraft("siteUrl", v)}
+                        type="url"
+                        placeholder="https://"
+                      />
+                      <Field
+                        label="Contact Email"
+                        value={eventDraft.contactEmail}
+                        onChange={(v) => updateEventDraft("contactEmail", v)}
+                        type="email"
+                      />
+                      <Field
+                        label="Contact Phone"
+                        value={eventDraft.contactPhone}
+                        onChange={(v) => updateEventDraft("contactPhone", v)}
+                        type="tel"
                       />
                     </div>
-                    <div>
-                      <label className="block text-xs text-forest-300 mb-1">Amenities (one per line)</label>
-                      <textarea
-                        value={eventDraft.amenities.join("\n")}
-                        onChange={(e) => updateEventDraft("amenities", e.target.value.split("\n"))}
-                        rows={4}
-                        placeholder={"Hourly Raffles\n50/50 Draw\nMusic"}
-                        className="w-full bg-white/10 border border-white/20 rounded-lg px-3 py-2 text-white text-sm placeholder-white/30 focus:outline-none focus:ring-1 focus:ring-solstice-gold/50 resize-none"
-                      />
+                  </div>
+
+                  {/* Awards & Amenities */}
+                  <div className="card-glass rounded-2xl p-6 space-y-4">
+                    <h3 className="text-forest-300 text-xs font-semibold uppercase tracking-wide">
+                      Awards &amp; Amenities
+                    </h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs text-forest-300 mb-1">
+                          Prizes (one per line)
+                        </label>
+                        <textarea
+                          value={eventDraft.prizes.join("\n")}
+                          onChange={(e) => updateEventDraft("prizes", e.target.value.split("\n"))}
+                          rows={4}
+                          placeholder={"Best Team Name\nMost Kilometers\nMost Money Raised"}
+                          className="w-full bg-white/10 border border-white/20 rounded-lg px-3 py-2 text-white text-sm placeholder-white/30 focus:outline-none focus:ring-1 focus:ring-solstice-gold/50 resize-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs text-forest-300 mb-1">
+                          Amenities (one per line)
+                        </label>
+                        <textarea
+                          value={eventDraft.amenities.join("\n")}
+                          onChange={(e) =>
+                            updateEventDraft("amenities", e.target.value.split("\n"))
+                          }
+                          rows={4}
+                          placeholder={"Hourly Raffles\n50/50 Draw\nMusic"}
+                          className="w-full bg-white/10 border border-white/20 rounded-lg px-3 py-2 text-white text-sm placeholder-white/30 focus:outline-none focus:ring-1 focus:ring-solstice-gold/50 resize-none"
+                        />
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <p className="text-forest-500 text-xs text-center">
-                  The registration toggle saves immediately. All other changes require clicking Save Changes.
-                </p>
-              </div>
+                  <p className="text-forest-500 text-xs text-center">
+                    The registration toggle saves immediately. All other changes require clicking
+                    Save Changes.
+                  </p>
+                </div>
+              )
             )}
           </div>
         )}
@@ -1770,13 +2016,23 @@ export default function DashboardPage() {
             <form onSubmit={handleChangePassword} className="card-glass rounded-2xl p-6 space-y-4">
               {(
                 [
-                  { name: "currentPassword", label: "Current Password", placeholder: "Enter current password" },
+                  {
+                    name: "currentPassword",
+                    label: "Current Password",
+                    placeholder: "Enter current password",
+                  },
                   { name: "newPassword", label: "New Password", placeholder: "Min. 8 characters" },
-                  { name: "confirmPassword", label: "Confirm New Password", placeholder: "Repeat new password" },
+                  {
+                    name: "confirmPassword",
+                    label: "Confirm New Password",
+                    placeholder: "Repeat new password",
+                  },
                 ] as const
               ).map(({ name, label, placeholder }) => (
                 <div key={name}>
-                  <label className="block text-sm font-medium text-forest-200 mb-1.5">{label}</label>
+                  <label className="block text-sm font-medium text-forest-200 mb-1.5">
+                    {label}
+                  </label>
                   <input
                     type="password"
                     value={pwForm[name]}
@@ -1799,8 +2055,8 @@ export default function DashboardPage() {
               </button>
             </form>
             <p className="text-forest-500 text-xs mt-3">
-              Password is stored in the Docker persistent volume
-              (<code className="text-forest-300">solstice_data:/data/auth/</code>).
+              Password is stored in the Docker persistent volume (
+              <code className="text-forest-300">solstice_data:/data/auth/</code>).
             </p>
           </div>
         )}

@@ -40,9 +40,7 @@ export default function About({ description, cause, format }: AboutProps) {
           <h2 className="text-4xl sm:text-5xl font-bold text-white mt-3 mb-6">
             What is the Solstice Row?
           </h2>
-          <p className="text-forest-200 text-lg max-w-3xl mx-auto leading-relaxed">
-            {description}
-          </p>
+          <p className="text-forest-200 text-lg max-w-3xl mx-auto leading-relaxed">{description}</p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-5 mb-16">
@@ -56,9 +54,7 @@ export default function About({ description, cause, format }: AboutProps) {
                 <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-solstice-gold/20 mb-4">
                   <Icon className="w-6 h-6 text-solstice-gold" />
                 </div>
-                <h3 className="text-white font-semibold text-base mb-2">
-                  {f.title}
-                </h3>
+                <h3 className="text-white font-semibold text-base mb-2">{f.title}</h3>
                 <p className="text-forest-300 text-sm leading-relaxed">{f.body}</p>
               </div>
             );

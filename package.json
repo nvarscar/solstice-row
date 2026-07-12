@@ -8,6 +8,8 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest"
   },
@@ -36,7 +38,9 @@
     "autoprefixer": "^10.5.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.2.10",
+    "eslint-config-prettier": "^10.1.8",
     "postcss": "^8.5.15",
+    "prettier": "^3.9.5",
     "tailwindcss": "^4.3.0",
     "typescript": "^6",
     "vitest": "^4.1.10"

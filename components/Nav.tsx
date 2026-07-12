@@ -26,8 +26,7 @@ export default function Nav({ registrationOpen, photosEnabled = false }: NavProp
   const isHome = pathname === "/";
 
   // On non-home pages, bare hash links must include "/" to navigate home first.
-  const resolveHref = (href: string) =>
-    !isHome && href.startsWith("#") ? "/" + href : href;
+  const resolveHref = (href: string) => (!isHome && href.startsWith("#") ? "/" + href : href);
 
   useEffect(() => {
     const handler = () => setScrolled(window.scrollY > 40);
@@ -38,9 +37,7 @@ export default function Nav({ registrationOpen, photosEnabled = false }: NavProp
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? "bg-forest-950/95 backdrop-blur-md shadow-lg shadow-black/30"
-          : "bg-transparent"
+        scrolled ? "bg-forest-950/95 backdrop-blur-md shadow-lg shadow-black/30" : "bg-transparent"
       }`}
     >
       <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
@@ -52,16 +49,18 @@ export default function Nav({ registrationOpen, photosEnabled = false }: NavProp
         </Link>
 
         <ul className="hidden md:flex items-center gap-6">
-          {links.filter((l) => l.label !== "Photos" || photosEnabled).map((l) => (
-            <li key={l.href}>
-              <a
-                href={resolveHref(l.href)}
-                className="text-sm text-forest-200 hover:text-white transition-colors duration-200"
-              >
-                {l.label}
-              </a>
-            </li>
-          ))}
+          {links
+            .filter((l) => l.label !== "Photos" || photosEnabled)
+            .map((l) => (
+              <li key={l.href}>
+                <a
+                  href={resolveHref(l.href)}
+                  className="text-sm text-forest-200 hover:text-white transition-colors duration-200"
+                >
+                  {l.label}
+                </a>
+              </li>
+            ))}
         </ul>
 
         <div className="hidden md:block">
@@ -91,17 +90,19 @@ export default function Nav({ registrationOpen, photosEnabled = false }: NavProp
       {open && (
         <div className="md:hidden bg-forest-950/98 backdrop-blur-md border-t border-white/10">
           <ul className="px-4 py-4 space-y-3">
-            {links.filter((l) => l.label !== "Photos" || photosEnabled).map((l) => (
-              <li key={l.href}>
-                <a
-                  href={resolveHref(l.href)}
-                  onClick={() => setOpen(false)}
-                  className="block text-forest-200 hover:text-white py-1 transition-colors"
-                >
-                  {l.label}
-                </a>
-              </li>
-            ))}
+            {links
+              .filter((l) => l.label !== "Photos" || photosEnabled)
+              .map((l) => (
+                <li key={l.href}>
+                  <a
+                    href={resolveHref(l.href)}
+                    onClick={() => setOpen(false)}
+                    className="block text-forest-200 hover:text-white py-1 transition-colors"
+                  >
+                    {l.label}
+                  </a>
+                </li>
+              ))}
             {registrationOpen && (
               <li>
                 <a

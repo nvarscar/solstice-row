@@ -1,10 +1,10 @@
-const QRCode = require('qrcode');
-const { Jimp } = require('jimp');
-const fs = require('fs');
-const path = require('path');
+const QRCode = require("qrcode");
+const { Jimp } = require("jimp");
+const fs = require("fs");
+const path = require("path");
 
 async function generateQRWithLogo(url, outputPath) {
-  const logoPath = path.join(__dirname, '..', 'public', 'sr-logo.png');
+  const logoPath = path.join(__dirname, "..", "public", "sr-logo.png");
   const qrSize = 1000;
   const logoScale = 0.25; // 25% of QR size
 
@@ -13,14 +13,11 @@ async function generateQRWithLogo(url, outputPath) {
     width: qrSize,
     height: qrSize,
     margin: 2,
-    errorCorrectionLevel: 'H',
-    type: 'png',
+    errorCorrectionLevel: "H",
+    type: "png",
   });
 
-  const [qrImage, logoImage] = await Promise.all([
-    Jimp.read(qrBuffer),
-    Jimp.read(logoPath),
-  ]);
+  const [qrImage, logoImage] = await Promise.all([Jimp.read(qrBuffer), Jimp.read(logoPath)]);
 
   // Resize logo to fit in center
   const logoSize = Math.round(qrSize * logoScale);
@@ -43,12 +40,15 @@ async function generateQRWithLogo(url, outputPath) {
 }
 
 async function main() {
-  const outputDir = path.join(__dirname, '..', 'public', 'qr');
+  const outputDir = path.join(__dirname, "..", "public", "qr");
 
-  await generateQRWithLogo('https://solsticerow.ca/', path.join(outputDir, 'solsticerow-home.png'));
-  await generateQRWithLogo('https://solsticerow.ca/register', path.join(outputDir, 'solsticerow-register.png'));
+  await generateQRWithLogo("https://solsticerow.ca/", path.join(outputDir, "solsticerow-home.png"));
+  await generateQRWithLogo(
+    "https://solsticerow.ca/register",
+    path.join(outputDir, "solsticerow-register.png")
+  );
 
-  console.log('Done!');
+  console.log("Done!");
 }
 
 main().catch((err) => {

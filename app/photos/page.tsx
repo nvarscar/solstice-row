@@ -19,7 +19,10 @@ export const dynamic = "force-dynamic";
 
 function getTzAbbr(tz: string): string {
   try {
-    const parts = new Intl.DateTimeFormat("en", { timeZone: tz, timeZoneName: "short" }).formatToParts(new Date());
+    const parts = new Intl.DateTimeFormat("en", {
+      timeZone: tz,
+      timeZoneName: "short",
+    }).formatToParts(new Date());
     return parts.find((p) => p.type === "timeZoneName")?.value ?? tz;
   } catch {
     return tz;
@@ -34,7 +37,8 @@ export default function PhotosPage() {
   const beforeAfterPairs = sections.before_after ? listBeforeAfterPairs(db) : [];
 
   const photosEnabled = hasAnyEnabledSection(db);
-  const tzRow = db.prepare("SELECT value FROM meta WHERE key = 'eventTimezone'").get() as { value: string } | undefined;
+  const tzRow = db.prepare("SELECT value FROM meta WHERE key = 'eventTimezone'").get() as
+    { value: string } | undefined;
   const timezone = tzRow?.value ?? "America/Vancouver";
   const tzAbbr = getTzAbbr(timezone);
 

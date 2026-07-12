@@ -45,14 +45,9 @@ function LoginForm() {
           <p className="text-forest-300 mt-1 text-sm">Admin Panel · VCRC</p>
         </div>
 
-        <form
-          onSubmit={handleSubmit}
-          className="card-glass rounded-2xl p-8 space-y-5"
-        >
+        <form onSubmit={handleSubmit} className="card-glass rounded-2xl p-8 space-y-5">
           <div>
-            <label className="block text-sm font-medium text-forest-200 mb-1.5">
-              Username
-            </label>
+            <label className="block text-sm font-medium text-forest-200 mb-1.5">Username</label>
             <input
               type="text"
               value={form.username}
@@ -62,9 +57,7 @@ function LoginForm() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-forest-200 mb-1.5">
-              Password
-            </label>
+            <label className="block text-sm font-medium text-forest-200 mb-1.5">Password</label>
             <input
               type="password"
               value={form.password}
@@ -96,7 +89,10 @@ function LoginForm() {
           Initial password is printed in Docker container logs on first run.
         </p>
         <p className="text-center mt-2">
-          <Link href="/" className="text-forest-400 text-xs hover:text-forest-200 transition-colors">
+          <Link
+            href="/"
+            className="text-forest-400 text-xs hover:text-forest-200 transition-colors"
+          >
             ← Back to website
           </Link>
         </p>

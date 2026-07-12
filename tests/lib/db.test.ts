@@ -177,32 +177,67 @@ describe("shifts and seats", () => {
     });
     const shifts = dbLib.getShiftsForTeam(db, "team-1");
     expect(shifts).toHaveLength(1);
-    expect(shifts[0]).toMatchObject({ id: "shift-1", start_min: 480, end_min: 540, boat_type: "8+" });
+    expect(shifts[0]).toMatchObject({
+      id: "shift-1",
+      start_min: 480,
+      end_min: 540,
+      boat_type: "8+",
+    });
     expect(shifts[0].seats).toEqual([]);
   });
 
   it("updates an existing shift in place on conflict", () => {
-    dbLib.upsertShift(db, { id: "shift-1", team_id: "team-1", start_min: 480, end_min: 540, boat_type: "8+" });
-    dbLib.upsertShift(db, { id: "shift-1", team_id: "team-1", start_min: 600, end_min: 660, boat_type: "4+" });
+    dbLib.upsertShift(db, {
+      id: "shift-1",
+      team_id: "team-1",
+      start_min: 480,
+      end_min: 540,
+      boat_type: "8+",
+    });
+    dbLib.upsertShift(db, {
+      id: "shift-1",
+      team_id: "team-1",
+      start_min: 600,
+      end_min: 660,
+      boat_type: "4+",
+    });
     const shifts = dbLib.getShiftsForTeam(db, "team-1");
     expect(shifts).toHaveLength(1);
     expect(shifts[0]).toMatchObject({ start_min: 600, end_min: 660, boat_type: "4+" });
   });
 
   it("deletes a shift scoped to its team and reports success", () => {
-    dbLib.upsertShift(db, { id: "shift-1", team_id: "team-1", start_min: 480, end_min: 540, boat_type: "8+" });
+    dbLib.upsertShift(db, {
+      id: "shift-1",
+      team_id: "team-1",
+      start_min: 480,
+      end_min: 540,
+      boat_type: "8+",
+    });
     expect(dbLib.deleteShift(db, "shift-1", "team-1")).toBe(true);
     expect(dbLib.getShiftsForTeam(db, "team-1")).toEqual([]);
   });
 
   it("does not delete a shift when the team_id does not match", () => {
-    dbLib.upsertShift(db, { id: "shift-1", team_id: "team-1", start_min: 480, end_min: 540, boat_type: "8+" });
+    dbLib.upsertShift(db, {
+      id: "shift-1",
+      team_id: "team-1",
+      start_min: 480,
+      end_min: 540,
+      boat_type: "8+",
+    });
     expect(dbLib.deleteShift(db, "shift-1", "other-team")).toBe(false);
     expect(dbLib.getShiftsForTeam(db, "team-1")).toHaveLength(1);
   });
 
   it("upserts seats for a shift and replaces them on subsequent calls", () => {
-    dbLib.upsertShift(db, { id: "shift-1", team_id: "team-1", start_min: 480, end_min: 540, boat_type: "8+" });
+    dbLib.upsertShift(db, {
+      id: "shift-1",
+      team_id: "team-1",
+      start_min: 480,
+      end_min: 540,
+      boat_type: "8+",
+    });
     dbLib.upsertSeats(db, "shift-1", [
       { seat_pos: 1, rower_name: "Alice" },
       { seat_pos: 2, rower_name: "Bob" },
@@ -216,10 +251,18 @@ describe("shifts and seats", () => {
   });
 
   it("cascades seat deletion when the parent shift is removed (FK ON DELETE CASCADE)", () => {
-    dbLib.upsertShift(db, { id: "shift-1", team_id: "team-1", start_min: 480, end_min: 540, boat_type: "8+" });
+    dbLib.upsertShift(db, {
+      id: "shift-1",
+      team_id: "team-1",
+      start_min: 480,
+      end_min: 540,
+      boat_type: "8+",
+    });
     dbLib.upsertSeats(db, "shift-1", [{ seat_pos: 1, rower_name: "Alice" }]);
     dbLib.deleteShift(db, "shift-1", "team-1");
-    const remainingSeats = db.prepare("SELECT * FROM shift_seats WHERE shift_id = ?").all("shift-1");
+    const remainingSeats = db
+      .prepare("SELECT * FROM shift_seats WHERE shift_id = ?")
+      .all("shift-1");
     expect(remainingSeats).toEqual([]);
   });
 });

@@ -2,7 +2,16 @@
 
 import { useState, useRef } from "react";
 import Link from "next/link";
-import { Waves, CheckCircle, AlertCircle, Loader2, ArrowLeft, Copy, ExternalLink, Check } from "lucide-react";
+import {
+  Waves,
+  CheckCircle,
+  AlertCircle,
+  Loader2,
+  ArrowLeft,
+  Copy,
+  ExternalLink,
+  Check,
+} from "lucide-react";
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 
 interface FormData {
@@ -132,7 +141,8 @@ export default function RegisterForm({ siteKey }: { siteKey: string }) {
               <div className="card-glass rounded-2xl p-6 mb-6">
                 <h2 className="text-white font-semibold mb-1">Your Team Management Link</h2>
                 <p className="text-forest-400 text-sm mb-4">
-                  Save this link — anyone with it can manage your team&apos;s shift schedule and seat assignments.
+                  Save this link — anyone with it can manage your team&apos;s shift schedule and
+                  seat assignments.
                 </p>
                 <div className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-xl px-4 py-3 mb-4">
                   <span className="text-forest-200 text-sm break-all flex-1 font-mono">
@@ -151,7 +161,11 @@ export default function RegisterForm({ siteKey }: { siteKey: string }) {
                     className="flex-shrink-0 p-2 rounded-lg bg-white/10 hover:bg-white/20 text-forest-200 hover:text-white transition-colors"
                     title="Copy link"
                   >
-                    {copied ? <Check className="w-4 h-4 text-green-400" /> : <Copy className="w-4 h-4" />}
+                    {copied ? (
+                      <Check className="w-4 h-4 text-green-400" />
+                    ) : (
+                      <Copy className="w-4 h-4" />
+                    )}
                   </button>
                 </div>
                 <a
@@ -365,8 +379,8 @@ export default function RegisterForm({ siteKey }: { siteKey: string }) {
               </button>
 
               <p className="text-forest-500 text-xs text-center pb-8">
-                Registrations are reviewed before appearing on the public leaderboard.
-                We&apos;ll contact you at the email provided to confirm your spot.
+                Registrations are reviewed before appearing on the public leaderboard. We&apos;ll
+                contact you at the email provided to confirm your spot.
               </p>
             </form>
           </>

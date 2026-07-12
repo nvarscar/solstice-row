@@ -19,10 +19,12 @@ const MIME: Record<string, string> = {
 function findPhotoFile(uuid: string): string | null {
   const db = getDb();
   // Search all three tables for the uuid
-  const eventRow = db.prepare("SELECT filename FROM event_photos WHERE id = ?").get(uuid) as { filename: string } | undefined;
+  const eventRow = db.prepare("SELECT filename FROM event_photos WHERE id = ?").get(uuid) as
+    { filename: string } | undefined;
   if (eventRow) return path.join(photosDir(), "event", eventRow.filename);
 
-  const teamRow = db.prepare("SELECT filename FROM team_photos WHERE id = ?").get(uuid) as { filename: string } | undefined;
+  const teamRow = db.prepare("SELECT filename FROM team_photos WHERE id = ?").get(uuid) as
+    { filename: string } | undefined;
   if (teamRow) return path.join(photosDir(), "teams", teamRow.filename);
 
   // before_after files are saved as {uuid}.{ext} — scan directly

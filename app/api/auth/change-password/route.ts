@@ -20,10 +20,7 @@ export async function POST(request: NextRequest) {
   const { currentPassword, newPassword } = await request.json();
 
   if (!verifyPassword(currentPassword, creds)) {
-    return NextResponse.json(
-      { error: "Current password is incorrect" },
-      { status: 400 }
-    );
+    return NextResponse.json({ error: "Current password is incorrect" }, { status: 400 });
   }
 
   if (!newPassword || newPassword.length < 8) {

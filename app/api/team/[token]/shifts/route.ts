@@ -1,5 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getDb, getTeamByToken, getShiftsForTeam, upsertShift, BoatType, VALID_BOAT_TYPES } from "@/lib/db";
+import {
+  getDb,
+  getTeamByToken,
+  getShiftsForTeam,
+  upsertShift,
+  BoatType,
+  VALID_BOAT_TYPES,
+} from "@/lib/db";
 
 export async function GET(
   _request: NextRequest,
@@ -22,7 +29,12 @@ export async function POST(
   if (!team) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   const body = await request.json();
-  const { id, start_min, end_min, boat_type = "8+" } = body as {
+  const {
+    id,
+    start_min,
+    end_min,
+    boat_type = "8+",
+  } = body as {
     id: string;
     start_min: number;
     end_min: number;

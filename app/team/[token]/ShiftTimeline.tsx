@@ -39,7 +39,10 @@ function smartSnap(v: number, extraPoints: number[]): number {
   let bestDist = Math.abs(v - best);
   for (const pt of extraPoints) {
     const d = Math.abs(v - pt);
-    if (d < bestDist) { best = pt; bestDist = d; }
+    if (d < bestDist) {
+      best = pt;
+      bestDist = d;
+    }
   }
   return best;
 }
@@ -100,11 +103,17 @@ export default function ShiftTimeline({
 
   // Keep refs so drag callbacks always see fresh state without stale closures
   const shiftsRef = useRef(shifts);
-  useEffect(() => { shiftsRef.current = shifts; }, [shifts]);
+  useEffect(() => {
+    shiftsRef.current = shifts;
+  }, [shifts]);
   const onShiftsChangeRef = useRef(onShiftsChange);
-  useEffect(() => { onShiftsChangeRef.current = onShiftsChange; }, [onShiftsChange]);
+  useEffect(() => {
+    onShiftsChangeRef.current = onShiftsChange;
+  }, [onShiftsChange]);
   const onShiftClickRef = useRef(onShiftClick);
-  useEffect(() => { onShiftClickRef.current = onShiftClick; }, [onShiftClick]);
+  useEffect(() => {
+    onShiftClickRef.current = onShiftClick;
+  }, [onShiftClick]);
 
   // Track shifts created optimistically that need a POST (not PUT) on mouseup
   const pendingCreateRef = useRef(new Set<string>());
@@ -151,7 +160,8 @@ export default function ShiftTimeline({
         });
 
         const draggedPos = overrides.get(ds.shiftId)!;
-        if (draggedPos.start_min !== ds.origStart && dragState.current) dragState.current.hasMoved = true;
+        if (draggedPos.start_min !== ds.origStart && dragState.current)
+          dragState.current.hasMoved = true;
 
         onShiftsChange(
           shiftsRef.current.map((s) => {
@@ -171,23 +181,35 @@ export default function ShiftTimeline({
           let ne = ds.origEnd;
 
           if (ds.type === "top") {
-            ns = Math.max(eventStart, Math.min(
-              ne - SNAP,
-              smartSnap(ds.origStart + rawDeltaMin, others.map(o => o.end_min))
-            ));
+            ns = Math.max(
+              eventStart,
+              Math.min(
+                ne - SNAP,
+                smartSnap(
+                  ds.origStart + rawDeltaMin,
+                  others.map((o) => o.end_min)
+                )
+              )
+            );
             // Clamp past any shift whose end lands inside the newly resized block
-            const above = others.filter(o => o.end_min > ns && o.end_min < ne);
-            if (above.length > 0) ns = Math.min(ne - SNAP, Math.max(...above.map(o => o.end_min)));
-
+            const above = others.filter((o) => o.end_min > ns && o.end_min < ne);
+            if (above.length > 0)
+              ns = Math.min(ne - SNAP, Math.max(...above.map((o) => o.end_min)));
           } else {
             // bottom — allow 0 duration during drag; delete on mouseup if still 0
-            ne = Math.min(eventEnd, Math.max(
-              ns,
-              smartSnap(ds.origEnd + rawDeltaMin, others.map(o => o.start_min))
-            ));
+            ne = Math.min(
+              eventEnd,
+              Math.max(
+                ns,
+                smartSnap(
+                  ds.origEnd + rawDeltaMin,
+                  others.map((o) => o.start_min)
+                )
+              )
+            );
             // Clamp back before any shift whose start lands inside the newly resized block
-            const below = others.filter(o => o.start_min > ns && o.start_min < ne);
-            if (below.length > 0) ne = Math.min(...below.map(o => o.start_min));
+            const below = others.filter((o) => o.start_min > ns && o.start_min < ne);
+            if (below.length > 0) ne = Math.min(...below.map((o) => o.start_min));
           }
 
           return { ...s, start_min: ns, end_min: ne };
@@ -198,59 +220,71 @@ export default function ShiftTimeline({
   );
 
   const onMouseUpRef = useRef<() => void>(() => {});
-  const stableMouseUp = useCallback(() => { onMouseUpRef.current(); }, []);
+  const stableMouseUp = useCallback(() => {
+    onMouseUpRef.current();
+  }, []);
 
-  const onMouseUp = useCallback(
-    async () => {
-      const ds = dragState.current;
-      dragState.current = null;
-      setDraggingId(null);
-      document.removeEventListener("mousemove", onMouseMove);
-      document.removeEventListener("mouseup", stableMouseUp);
-      if (!ds) return;
-      const s = shiftsRef.current.find((sh) => sh.id === ds.shiftId);
-      if (!s) return;
-      // Move with no snap movement = click — open editor, no PUT
-      if (ds.type === "move" && !ds.hasMoved && !pendingCreateRef.current.has(s.id)) {
-        onShiftClickRef.current(s);
+  const onMouseUp = useCallback(async () => {
+    const ds = dragState.current;
+    dragState.current = null;
+    setDraggingId(null);
+    document.removeEventListener("mousemove", onMouseMove);
+    document.removeEventListener("mouseup", stableMouseUp);
+    if (!ds) return;
+    const s = shiftsRef.current.find((sh) => sh.id === ds.shiftId);
+    if (!s) return;
+    // Move with no snap movement = click — open editor, no PUT
+    if (ds.type === "move" && !ds.hasMoved && !pendingCreateRef.current.has(s.id)) {
+      onShiftClickRef.current(s);
+      return;
+    }
+    if (pendingCreateRef.current.has(s.id)) {
+      pendingCreateRef.current.delete(s.id);
+      if (s.end_min <= s.start_min) {
+        // Dragged to 0 duration — discard without saving
+        onShiftsChangeRef.current(shiftsRef.current.filter((sh) => sh.id !== s.id));
         return;
       }
-      if (pendingCreateRef.current.has(s.id)) {
-        pendingCreateRef.current.delete(s.id);
-        if (s.end_min <= s.start_min) {
-          // Dragged to 0 duration — discard without saving
-          onShiftsChangeRef.current(shiftsRef.current.filter((sh) => sh.id !== s.id));
-          return;
-        }
-        await fetch(`/api/team/${token}/shifts`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ id: s.id, start_min: s.start_min, end_min: s.end_min, boat_type: s.boat_type }),
-        });
-      } else {
-        await fetch(`/api/team/${token}/shifts/${s.id}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ start_min: s.start_min, end_min: s.end_min, boat_type: s.boat_type }),
-        });
-      }
+      await fetch(`/api/team/${token}/shifts`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: s.id,
+          start_min: s.start_min,
+          end_min: s.end_min,
+          boat_type: s.boat_type,
+        }),
+      });
+    } else {
+      await fetch(`/api/team/${token}/shifts/${s.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          start_min: s.start_min,
+          end_min: s.end_min,
+          boat_type: s.boat_type,
+        }),
+      });
+    }
 
-      // Persist any shifts that were bounced to a new position during a move drag
-      if (ds.type === "move") {
-        for (const o of ds.origOthers) {
-          const current = shiftsRef.current.find((sh) => sh.id === o.id);
-          if (current && (current.start_min !== o.start_min || current.end_min !== o.end_min)) {
-            await fetch(`/api/team/${token}/shifts/${current.id}`, {
-              method: "PUT",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ start_min: current.start_min, end_min: current.end_min, boat_type: current.boat_type }),
-            });
-          }
+    // Persist any shifts that were bounced to a new position during a move drag
+    if (ds.type === "move") {
+      for (const o of ds.origOthers) {
+        const current = shiftsRef.current.find((sh) => sh.id === o.id);
+        if (current && (current.start_min !== o.start_min || current.end_min !== o.end_min)) {
+          await fetch(`/api/team/${token}/shifts/${current.id}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              start_min: current.start_min,
+              end_min: current.end_min,
+              boat_type: current.boat_type,
+            }),
+          });
         }
       }
-    },
-    [onMouseMove, token, stableMouseUp]
-  );
+    }
+  }, [onMouseMove, token, stableMouseUp]);
 
   useEffect(() => {
     onMouseUpRef.current = onMouseUp;
@@ -279,7 +313,10 @@ export default function ShiftTimeline({
   }
 
   async function addShift() {
-    const lastEnd = shiftsRef.current.length > 0 ? Math.max(...shiftsRef.current.map((s) => s.end_min)) : eventStart;
+    const lastEnd =
+      shiftsRef.current.length > 0
+        ? Math.max(...shiftsRef.current.map((s) => s.end_min))
+        : eventStart;
     if (lastEnd >= eventEnd) {
       setNoRoomMsg(true);
       setTimeout(() => setNoRoomMsg(false), 2500);
@@ -303,15 +340,18 @@ export default function ShiftTimeline({
     const rect = containerRef.current!.getBoundingClientRect();
     const relX = e.clientX - rect.left;
     const relY = e.clientY - rect.top;
-    if (relX < LABEL_W) return;  // clicked the label column — ignore
-    const startMins = Math.max(eventStart, Math.min(eventEnd - SNAP, snap(relY / PX_PER_MIN + eventStart)));
+    if (relX < LABEL_W) return; // clicked the label column — ignore
+    const startMins = Math.max(
+      eventStart,
+      Math.min(eventEnd - SNAP, snap(relY / PX_PER_MIN + eventStart))
+    );
     if (startMins >= eventEnd) return;
     const id = `${idPrefix}-${Date.now()}`;
     const newShift = {
       id,
       team_id: "",
       start_min: startMins,
-      end_min: startMins,   // 0 duration — grows as user drags
+      end_min: startMins, // 0 duration — grows as user drags
       boat_type: "8+" as const,
       created_at: new Date().toISOString(),
       seats: [] as [],
@@ -323,7 +363,7 @@ export default function ShiftTimeline({
       shiftId: id,
       startY: e.clientY,
       origStart: startMins,
-      origEnd: startMins,   // grow from 0
+      origEnd: startMins, // grow from 0
       hasMoved: false,
       origOthers: [],
     };
@@ -334,7 +374,9 @@ export default function ShiftTimeline({
 
   async function applyDefault() {
     if (shiftsRef.current.length > 0) {
-      const hasRowers = shiftsRef.current.some((s) => s.seats.some((seat) => seat.rower_name.trim()));
+      const hasRowers = shiftsRef.current.some((s) =>
+        s.seats.some((seat) => seat.rower_name.trim())
+      );
       const msg = hasRowers
         ? "This will delete ALL existing shifts, including rower assignments, and replace them with a default 2h schedule. This cannot be undone. Continue?"
         : "This will delete all existing shifts and replace them with a default 2h schedule. Continue?";
@@ -410,7 +452,10 @@ export default function ShiftTimeline({
         {noRoomMsg && (
           <div className="absolute left-0 top-full mt-1.5 z-10 flex items-center gap-2 px-3 py-1.5 bg-red-500/20 border border-red-500/40 text-red-200 text-xs rounded-lg whitespace-nowrap shadow-lg">
             No available slots left in the day
-            <button onClick={() => setNoRoomMsg(false)} className="hover:text-white transition-colors">
+            <button
+              onClick={() => setNoRoomMsg(false)}
+              className="hover:text-white transition-colors"
+            >
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -438,10 +483,16 @@ export default function ShiftTimeline({
               />
               {isHour && (
                 <>
-                  <span className="absolute left-1 text-xs text-forest-400 -translate-y-1/2" style={{ fontSize: 10, top: 0, lineHeight: 1 }}>
+                  <span
+                    className="absolute left-1 text-xs text-forest-400 -translate-y-1/2"
+                    style={{ fontSize: 10, top: 0, lineHeight: 1 }}
+                  >
                     {fmtTime(m)}
                   </span>
-                  <span className="absolute right-1 text-xs text-forest-500 -translate-y-1/2" style={{ fontSize: 10, top: 0, lineHeight: 1 }}>
+                  <span
+                    className="absolute right-1 text-xs text-forest-500 -translate-y-1/2"
+                    style={{ fontSize: 10, top: 0, lineHeight: 1 }}
+                  >
                     +{Math.floor(fromStart / 60)}h
                   </span>
                 </>
@@ -471,7 +522,10 @@ export default function ShiftTimeline({
                 height: Math.max(h - 2, HANDLE_H * 2 + 4),
                 transition: shift.id === draggingId ? "none" : "top 150ms ease, height 150ms ease",
               }}
-              onMouseDown={(e) => { e.stopPropagation(); if (!isConfirming) startDrag(e, "move", shift); }}
+              onMouseDown={(e) => {
+                e.stopPropagation();
+                if (!isConfirming) startDrag(e, "move", shift);
+              }}
             >
               {/* Top drag handle */}
               {!isConfirming && (
@@ -485,7 +539,10 @@ export default function ShiftTimeline({
 
               {/* Duration label */}
               {!isConfirming && (
-                <div className="absolute inset-x-0 flex items-center justify-center pointer-events-none" style={{ top: HANDLE_H, bottom: HANDLE_H }}>
+                <div
+                  className="absolute inset-x-0 flex items-center justify-center pointer-events-none"
+                  style={{ top: HANDLE_H, bottom: HANDLE_H }}
+                >
                   <span className="text-xs font-semibold">{dur}</span>
                 </div>
               )}
@@ -514,13 +571,19 @@ export default function ShiftTimeline({
                   </span>
                   <div className="flex gap-1.5">
                     <button
-                      onClick={(e) => { e.stopPropagation(); doDelete(shift); }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        doDelete(shift);
+                      }}
                       className="px-2 py-0.5 bg-red-500 hover:bg-red-400 text-white text-xs font-semibold rounded"
                     >
                       Delete
                     </button>
                     <button
-                      onClick={(e) => { e.stopPropagation(); setConfirmDeleteId(null); }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setConfirmDeleteId(null);
+                      }}
                       className="px-2 py-0.5 bg-white/20 hover:bg-white/35 text-white text-xs rounded"
                     >
                       Cancel
@@ -542,7 +605,9 @@ export default function ShiftTimeline({
           );
         })}
       </div>
-      <p className="text-forest-500 text-xs">Click a shift to edit seats. Drag edges to resize (snaps to 15 min).</p>
+      <p className="text-forest-500 text-xs">
+        Click a shift to edit seats. Drag edges to resize (snaps to 15 min).
+      </p>
     </div>
   );
 }

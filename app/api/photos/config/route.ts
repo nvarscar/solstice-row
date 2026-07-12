@@ -22,8 +22,7 @@ async function isAuthenticated(): Promise<boolean> {
 
 function getTimezone(db: ReturnType<typeof getDb>): string {
   const row = db.prepare("SELECT value FROM meta WHERE key = 'eventTimezone'").get() as
-    | { value: string }
-    | undefined;
+    { value: string } | undefined;
   return row?.value ?? "America/Vancouver";
 }
 

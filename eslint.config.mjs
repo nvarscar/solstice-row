@@ -1,16 +1,15 @@
 import nextCoreWebVitals from "eslint-config-next/core-web-vitals";
 import nextTypescript from "eslint-config-next/typescript";
+import prettierConfig from "eslint-config-prettier";
 
 const eslintConfig = [
   ...nextCoreWebVitals,
   ...nextTypescript,
+  // Must come last so it can disable any stylistic rules that would
+  // otherwise conflict with Prettier's formatting.
+  prettierConfig,
   {
-    ignores: [
-      "node_modules/**",
-      ".next/**",
-      "public/admin/**",
-      "content/**",
-    ],
+    ignores: ["node_modules/**", ".next/**", "public/admin/**", "content/**"],
   },
   {
     // This project does not enable the React Compiler (no `reactCompiler` option

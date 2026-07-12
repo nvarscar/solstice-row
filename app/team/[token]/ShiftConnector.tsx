@@ -5,7 +5,7 @@ import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 interface ShiftConnectorProps {
   containerRef: React.RefObject<HTMLDivElement | null>;
   fromId: string; // element whose right-middle is the line's start
-  toId: string;   // element whose left-middle is the line's end
+  toId: string; // element whose left-middle is the line's end
   color: string;
   margin?: number;
   radius?: number;
@@ -13,7 +13,14 @@ interface ShiftConnectorProps {
 
 // Draws a standard "elbow" connector: horizontal run, rounded turn, vertical run,
 // rounded turn, horizontal run. The turn radius is identical on both ends.
-export default function ShiftConnector({ containerRef, fromId, toId, color, margin = 0, radius = 16 }: ShiftConnectorProps) {
+export default function ShiftConnector({
+  containerRef,
+  fromId,
+  toId,
+  color,
+  margin = 0,
+  radius = 16,
+}: ShiftConnectorProps) {
   const [path, setPath] = useState<string | null>(null);
 
   const recompute = useCallback(() => {
@@ -50,11 +57,11 @@ export default function ShiftConnector({ containerRef, fromId, toId, color, marg
 
     setPath(
       `M ${x1} ${y1} ` +
-      `L ${midX - r} ${y1} ` +
-      `Q ${midX} ${y1} ${midX} ${y1 + r * dir} ` +
-      `L ${midX} ${y2 - r * dir} ` +
-      `Q ${midX} ${y2} ${midX + r} ${y2} ` +
-      `L ${x2} ${y2}`
+        `L ${midX - r} ${y1} ` +
+        `Q ${midX} ${y1} ${midX} ${y1 + r * dir} ` +
+        `L ${midX} ${y2 - r * dir} ` +
+        `Q ${midX} ${y2} ${midX + r} ${y2} ` +
+        `L ${x2} ${y2}`
     );
   }, [containerRef, fromId, toId, margin, radius]);
 
@@ -76,7 +83,10 @@ export default function ShiftConnector({ containerRef, fromId, toId, color, marg
   if (!path) return null;
 
   return (
-    <svg className="hidden sm:block absolute inset-0 pointer-events-none overflow-visible" style={{ width: "100%", height: "100%" }}>
+    <svg
+      className="hidden sm:block absolute inset-0 pointer-events-none overflow-visible"
+      style={{ width: "100%", height: "100%" }}
+    >
       <path d={path} fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" />
     </svg>
   );

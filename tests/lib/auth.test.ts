@@ -84,7 +84,11 @@ describe("createToken / verifyToken", () => {
 
   it("rejects a token verified against a different secret", () => {
     const token = createToken("admin", secret);
-    const otherCreds: Credentials = { username: "admin", passwordHash: "x", secret: "different-secret" };
+    const otherCreds: Credentials = {
+      username: "admin",
+      passwordHash: "x",
+      secret: "different-secret",
+    };
     expect(verifyToken(token, otherCreds)).toBeNull();
   });
 

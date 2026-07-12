@@ -43,10 +43,8 @@ const config: Config = {
       backgroundImage: {
         "hero-gradient":
           "linear-gradient(to bottom, #071407 0%, #0d2b0d 35%, #1a4a1a 70%, #0d2b0d 100%)",
-        "gold-gradient":
-          "linear-gradient(135deg, #e8b800 0%, #f5c518 50%, #c49a00 100%)",
-        "sunrise-gradient":
-          "linear-gradient(to right, #e85d04, #e8b800, #f5c518)",
+        "gold-gradient": "linear-gradient(135deg, #e8b800 0%, #f5c518 50%, #c49a00 100%)",
+        "sunrise-gradient": "linear-gradient(to right, #e85d04, #e8b800, #f5c518)",
       },
       animation: {
         "fade-up": "fadeUp 0.8s ease-out forwards",

@@ -39,7 +39,9 @@ export default function PhotoLightbox({ photos, index, onClose, onNavigate }: Pr
 
   useEffect(() => {
     document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = ""; };
+    return () => {
+      document.body.style.overflow = "";
+    };
   }, []);
 
   return (
@@ -59,7 +61,10 @@ export default function PhotoLightbox({ photos, index, onClose, onNavigate }: Pr
       {/* Prev */}
       {photos.length > 1 && (
         <button
-          onClick={(e) => { e.stopPropagation(); goPrev(); }}
+          onClick={(e) => {
+            e.stopPropagation();
+            goPrev();
+          }}
           aria-label="Previous photo"
           className="absolute left-4 z-10 w-11 h-11 rounded-full bg-white/10 hover:bg-white/25 flex items-center justify-center text-white transition-colors"
         >
@@ -89,7 +94,10 @@ export default function PhotoLightbox({ photos, index, onClose, onNavigate }: Pr
       {/* Next */}
       {photos.length > 1 && (
         <button
-          onClick={(e) => { e.stopPropagation(); goNext(); }}
+          onClick={(e) => {
+            e.stopPropagation();
+            goNext();
+          }}
           aria-label="Next photo"
           className="absolute right-4 z-10 w-11 h-11 rounded-full bg-white/10 hover:bg-white/25 flex items-center justify-center text-white transition-colors"
         >

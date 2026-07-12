@@ -22,12 +22,10 @@ export default function Contact({
           <span className="text-solstice-gold text-sm font-semibold uppercase tracking-widest">
             Get Involved
           </span>
-          <h2 className="text-4xl sm:text-5xl font-bold text-white mt-3 mb-4">
-            Join Us
-          </h2>
+          <h2 className="text-4xl sm:text-5xl font-bold text-white mt-3 mb-4">Join Us</h2>
           <p className="text-forest-200 max-w-xl mx-auto">
-            Questions about the event, pledging, or volunteering? Reach out to
-            the VCRC organising team.
+            Questions about the event, pledging, or volunteering? Reach out to the VCRC organising
+            team.
           </p>
         </div>
 
@@ -75,12 +73,10 @@ export default function Contact({
 
         {registrationOpen && (
           <div className="card-glass rounded-2xl p-8 text-center">
-            <h3 className="text-2xl font-bold text-white mb-2">
-              Ready to Row for a Cause?
-            </h3>
+            <h3 className="text-2xl font-bold text-white mb-2">Ready to Row for a Cause?</h3>
             <p className="text-forest-200 mb-6">
-              Register your team and start collecting pledges. Every kilometer
-              counts toward new boats and equipment for VCRC.
+              Register your team and start collecting pledges. Every kilometer counts toward new
+              boats and equipment for VCRC.
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <a

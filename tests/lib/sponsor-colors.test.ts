@@ -45,9 +45,7 @@ describe("getTierBadgeClass", () => {
   });
 
   it("falls back to the default for an empty string", () => {
-    expect(getTierBadgeClass("")).toBe(
-      "text-slate-300 border-slate-400/40 bg-slate-400/10"
-    );
+    expect(getTierBadgeClass("")).toBe("text-slate-300 border-slate-400/40 bg-slate-400/10");
   });
 
   it("TierColorId type covers every TIER_COLORS id", () => {

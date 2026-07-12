@@ -26,10 +26,7 @@ export default function Home() {
 
   return (
     <main>
-      <Nav
-        registrationOpen={eventData.registrationOpen}
-        photosEnabled={photosEnabled}
-      />
+      <Nav registrationOpen={eventData.registrationOpen} photosEnabled={photosEnabled} />
 
       <Hero
         name={eventData.name}

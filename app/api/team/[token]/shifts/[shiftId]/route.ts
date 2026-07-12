@@ -1,5 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getDb, getTeamByToken, upsertShift, deleteShift, BoatType, VALID_BOAT_TYPES } from "@/lib/db";
+import {
+  getDb,
+  getTeamByToken,
+  upsertShift,
+  deleteShift,
+  BoatType,
+  VALID_BOAT_TYPES,
+} from "@/lib/db";
 
 export async function PUT(
   request: NextRequest,

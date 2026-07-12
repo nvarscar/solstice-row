@@ -18,12 +18,9 @@ export default function PhotosBanner({ eventName }: PhotosBannerProps) {
             </div>
           </div>
 
-          <h2 className="text-3xl sm:text-4xl font-bold text-white mb-3">
-            Event Photos
-          </h2>
+          <h2 className="text-3xl sm:text-4xl font-bold text-white mb-3">Event Photos</h2>
           <p className="text-forest-300 text-lg mb-8 max-w-2xl mx-auto">
-            Relive {eventName} — team galleries, race highlights,
-            and moments from the water.
+            Relive {eventName} — team galleries, race highlights, and moments from the water.
           </p>
 
           <div className="inline-flex items-center gap-2 px-6 py-3 bg-solstice-gold text-forest-950 font-bold rounded-xl group-hover:bg-solstice-gold-light transition-colors">

@@ -62,10 +62,10 @@ interface DraftPair {
   teamId: string;
   beforeId: string | null;
   beforeExifTs: number | null;
-  beforeTime: string;       // HH:MM
+  beforeTime: string; // HH:MM
   afterId: string | null;
   afterExifTs: number | null;
-  afterTime: string;        // HH:MM
+  afterTime: string; // HH:MM
   shiftMinutes: string;
 }
 
@@ -131,7 +131,10 @@ export default function PhotosTab() {
   const [toggling, setToggling] = useState<Record<string, boolean>>({});
   const [uploading, setUploading] = useState<Record<string, boolean>>({});
   const [deleting, setDeleting] = useState<Record<string, boolean>>({});
-  const [status, setStatus] = useState<{ msg: string; type: "ok" | "err" | null }>({ msg: "", type: null });
+  const [status, setStatus] = useState<{ msg: string; type: "ok" | "err" | null }>({
+    msg: "",
+    type: null,
+  });
   const [savingTz, setSavingTz] = useState(false);
 
   // Event upload form
@@ -170,7 +173,9 @@ export default function PhotosTab() {
       if (cfgRes.ok) setConfig(await cfgRes.json());
       if (teamsRes.ok) {
         const data = await teamsRes.json();
-        setTeams((data.teams ?? []).map((t: { id: string; name: string }) => ({ id: t.id, name: t.name })));
+        setTeams(
+          (data.teams ?? []).map((t: { id: string; name: string }) => ({ id: t.id, name: t.name }))
+        );
       }
       setLoaded(true);
     } catch {
@@ -178,7 +183,9 @@ export default function PhotosTab() {
     }
   }, []);
 
-  useEffect(() => { loadData(); }, [loadData]);
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
 
   async function saveTimezone(tz: string) {
     setSavingTz(true);
@@ -188,8 +195,10 @@ export default function PhotosTab() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ timezone: tz }),
       });
-      setConfig((prev) => prev ? { ...prev, timezone: tz } : prev);
-    } catch { /* ignore */ }
+      setConfig((prev) => (prev ? { ...prev, timezone: tz } : prev));
+    } catch {
+      /* ignore */
+    }
     setSavingTz(false);
   }
 
@@ -371,7 +380,9 @@ export default function PhotosTab() {
                     team_name: teamName,
                     before_id: draft.beforeId!,
                     after_id: draft.afterId!,
-                    shift_minutes: draft.shiftMinutes ? parseInt(draft.shiftMinutes, 10) || null : null,
+                    shift_minutes: draft.shiftMinutes
+                      ? parseInt(draft.shiftMinutes, 10) || null
+                      : null,
                     before_taken_at: draft.beforeTime || null,
                     after_taken_at: draft.afterTime || null,
                     created_at: new Date().toISOString(),
@@ -380,7 +391,16 @@ export default function PhotosTab() {
               }
             : prev
         );
-        setDraft({ teamId: "", beforeId: null, beforeExifTs: null, beforeTime: "", afterId: null, afterExifTs: null, afterTime: "", shiftMinutes: "" });
+        setDraft({
+          teamId: "",
+          beforeId: null,
+          beforeExifTs: null,
+          beforeTime: "",
+          afterId: null,
+          afterExifTs: null,
+          afterTime: "",
+          shiftMinutes: "",
+        });
         if (beforeFileRef.current) beforeFileRef.current.value = "";
         if (afterFileRef.current) afterFileRef.current.value = "";
         setStatus({ msg: "Before/after pair saved!", type: "ok" });
@@ -458,7 +478,11 @@ export default function PhotosTab() {
                 : "bg-red-500/20 border border-red-500/30 text-red-300"
             )}
           >
-            {status.type === "ok" ? <CheckCircle className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
+            {status.type === "ok" ? (
+              <CheckCircle className="w-4 h-4" />
+            ) : (
+              <AlertCircle className="w-4 h-4" />
+            )}
             {status.msg}
           </div>
         )}
@@ -493,7 +517,11 @@ export default function PhotosTab() {
               />
               {eventPreview && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={eventPreview} alt="preview" className="mt-2 h-24 w-auto rounded-lg object-cover border border-white/10" />
+                <img
+                  src={eventPreview}
+                  alt="preview"
+                  className="mt-2 h-24 w-auto rounded-lg object-cover border border-white/10"
+                />
               )}
             </div>
             <div>
@@ -512,17 +540,26 @@ export default function PhotosTab() {
             disabled={!!uploading.event}
             className="flex items-center gap-2 px-4 py-2 bg-solstice-gold text-forest-950 rounded-lg text-sm font-bold hover:bg-solstice-gold-light disabled:opacity-50 transition-colors"
           >
-            {uploading.event ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+            {uploading.event ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Upload className="w-4 h-4" />
+            )}
             Upload Photo
           </button>
         </div>
 
         {config.eventPhotos.length > 0 && (
           <div className="border-t border-white/10 pt-4">
-            <p className="text-forest-400 text-xs mb-3">{config.eventPhotos.length} photo{config.eventPhotos.length !== 1 ? "s" : ""}</p>
+            <p className="text-forest-400 text-xs mb-3">
+              {config.eventPhotos.length} photo{config.eventPhotos.length !== 1 ? "s" : ""}
+            </p>
             <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2">
               {config.eventPhotos.map((photo) => (
-                <div key={photo.id} className="relative group aspect-square rounded-lg overflow-hidden bg-white/5">
+                <div
+                  key={photo.id}
+                  className="relative group aspect-square rounded-lg overflow-hidden bg-white/5"
+                >
                   <ThumbImage uuid={photo.id} />
                   {photo.description && (
                     <div className="absolute inset-x-0 bottom-0 p-1 bg-black/70 text-white text-[10px] truncate hidden group-hover:block">
@@ -534,7 +571,11 @@ export default function PhotosTab() {
                     disabled={!!deleting[photo.id]}
                     className="absolute top-1 right-1 w-6 h-6 rounded-full bg-red-600/80 hover:bg-red-500 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity disabled:opacity-50"
                   >
-                    {deleting[photo.id] ? <Loader2 className="w-3 h-3 animate-spin" /> : <Trash2 className="w-3 h-3" />}
+                    {deleting[photo.id] ? (
+                      <Loader2 className="w-3 h-3 animate-spin" />
+                    ) : (
+                      <Trash2 className="w-3 h-3" />
+                    )}
                   </button>
                 </div>
               ))}
@@ -563,7 +604,9 @@ export default function PhotosTab() {
                 onChange={(e) => setTeamUploadId(e.target.value)}
                 className={inputCls}
               >
-                <option value="" className="bg-forest-950">— Select team —</option>
+                <option value="" className="bg-forest-950">
+                  — Select team —
+                </option>
                 {teams.map((t) => (
                   <option key={t.id} value={t.id} className="bg-forest-950">
                     {t.name}
@@ -585,7 +628,11 @@ export default function PhotosTab() {
               />
               {teamPreview && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={teamPreview} alt="preview" className="mt-2 h-24 w-auto rounded-lg object-cover border border-white/10" />
+                <img
+                  src={teamPreview}
+                  alt="preview"
+                  className="mt-2 h-24 w-auto rounded-lg object-cover border border-white/10"
+                />
               )}
             </div>
           </div>
@@ -594,7 +641,11 @@ export default function PhotosTab() {
             disabled={!!uploading.team || !teamUploadId}
             className="flex items-center gap-2 px-4 py-2 bg-solstice-gold text-forest-950 rounded-lg text-sm font-bold hover:bg-solstice-gold-light disabled:opacity-50 transition-colors"
           >
-            {uploading.team ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+            {uploading.team ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Plus className="w-4 h-4" />
+            )}
             Add to Slideshow
           </button>
         </div>
@@ -610,14 +661,21 @@ export default function PhotosTab() {
                   </p>
                   <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2">
                     {photos.map((photo) => (
-                      <div key={photo.id} className="relative group aspect-square rounded-lg overflow-hidden bg-white/5">
+                      <div
+                        key={photo.id}
+                        className="relative group aspect-square rounded-lg overflow-hidden bg-white/5"
+                      >
                         <ThumbImage uuid={photo.id} />
                         <button
                           onClick={() => deletePhoto(photo.id)}
                           disabled={!!deleting[photo.id]}
                           className="absolute top-1 right-1 w-6 h-6 rounded-full bg-red-600/80 hover:bg-red-500 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity disabled:opacity-50"
                         >
-                          {deleting[photo.id] ? <Loader2 className="w-3 h-3 animate-spin" /> : <Trash2 className="w-3 h-3" />}
+                          {deleting[photo.id] ? (
+                            <Loader2 className="w-3 h-3 animate-spin" />
+                          ) : (
+                            <Trash2 className="w-3 h-3" />
+                          )}
                         </button>
                       </div>
                     ))}
@@ -647,15 +705,33 @@ export default function PhotosTab() {
               disabled={savingTz}
               className="bg-white/10 border border-white/20 rounded-lg px-2 py-1 text-white text-xs focus:outline-none focus:ring-1 focus:ring-solstice-gold/50 disabled:opacity-50"
             >
-              <option value="America/Vancouver" className="bg-forest-950">America/Vancouver (PT)</option>
-              <option value="America/Toronto" className="bg-forest-950">America/Toronto (ET)</option>
-              <option value="America/Chicago" className="bg-forest-950">America/Chicago (CT)</option>
-              <option value="America/Denver" className="bg-forest-950">America/Denver (MT)</option>
-              <option value="America/New_York" className="bg-forest-950">America/New_York (ET)</option>
-              <option value="America/Los_Angeles" className="bg-forest-950">America/Los_Angeles (PT)</option>
-              <option value="Europe/London" className="bg-forest-950">Europe/London (GMT/BST)</option>
-              <option value="Europe/Paris" className="bg-forest-950">Europe/Paris (CET)</option>
-              <option value="UTC" className="bg-forest-950">UTC</option>
+              <option value="America/Vancouver" className="bg-forest-950">
+                America/Vancouver (PT)
+              </option>
+              <option value="America/Toronto" className="bg-forest-950">
+                America/Toronto (ET)
+              </option>
+              <option value="America/Chicago" className="bg-forest-950">
+                America/Chicago (CT)
+              </option>
+              <option value="America/Denver" className="bg-forest-950">
+                America/Denver (MT)
+              </option>
+              <option value="America/New_York" className="bg-forest-950">
+                America/New_York (ET)
+              </option>
+              <option value="America/Los_Angeles" className="bg-forest-950">
+                America/Los_Angeles (PT)
+              </option>
+              <option value="Europe/London" className="bg-forest-950">
+                Europe/London (GMT/BST)
+              </option>
+              <option value="Europe/Paris" className="bg-forest-950">
+                Europe/Paris (CET)
+              </option>
+              <option value="UTC" className="bg-forest-950">
+                UTC
+              </option>
             </select>
             {savingTz && <Loader2 className="w-3 h-3 animate-spin text-forest-400" />}
           </div>
@@ -671,9 +747,13 @@ export default function PhotosTab() {
               onChange={(e) => setDraft((p) => ({ ...p, teamId: e.target.value }))}
               className={inputCls}
             >
-              <option value="" className="bg-forest-950">— Select team —</option>
+              <option value="" className="bg-forest-950">
+                — Select team —
+              </option>
               {teams.map((t) => (
-                <option key={t.id} value={t.id} className="bg-forest-950">{t.name}</option>
+                <option key={t.id} value={t.id} className="bg-forest-950">
+                  {t.name}
+                </option>
               ))}
             </select>
           </div>
@@ -681,7 +761,9 @@ export default function PhotosTab() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Before */}
             <div className="card-glass rounded-xl p-4 space-y-3">
-              <p className="text-xs font-semibold text-forest-300 uppercase tracking-wide">Before Photo</p>
+              <p className="text-xs font-semibold text-forest-300 uppercase tracking-wide">
+                Before Photo
+              </p>
               <input
                 ref={beforeFileRef}
                 type="file"
@@ -698,7 +780,9 @@ export default function PhotosTab() {
               <div>
                 <label className="block text-[10px] text-forest-400 mb-1">
                   Time taken — {config.timezone.split("/").pop()?.replace("_", " ")}
-                  {draft.beforeTime && draft.beforeExifTs !== null && <span className="ml-1 text-green-400">✓ EXIF</span>}
+                  {draft.beforeTime && draft.beforeExifTs !== null && (
+                    <span className="ml-1 text-green-400">✓ EXIF</span>
+                  )}
                 </label>
                 <input
                   type="time"
@@ -711,7 +795,9 @@ export default function PhotosTab() {
 
             {/* After */}
             <div className="card-glass rounded-xl p-4 space-y-3">
-              <p className="text-xs font-semibold text-forest-300 uppercase tracking-wide">After Photo</p>
+              <p className="text-xs font-semibold text-forest-300 uppercase tracking-wide">
+                After Photo
+              </p>
               <input
                 ref={afterFileRef}
                 type="file"
@@ -728,7 +814,9 @@ export default function PhotosTab() {
               <div>
                 <label className="block text-[10px] text-forest-400 mb-1">
                   Time taken — {config.timezone.split("/").pop()?.replace("_", " ")}
-                  {draft.afterTime && draft.afterExifTs !== null && <span className="ml-1 text-green-400">✓ EXIF</span>}
+                  {draft.afterTime && draft.afterExifTs !== null && (
+                    <span className="ml-1 text-green-400">✓ EXIF</span>
+                  )}
                 </label>
                 <input
                   type="time"
@@ -770,7 +858,11 @@ export default function PhotosTab() {
             disabled={committingPair || !draft.teamId || !draft.beforeId || !draft.afterId}
             className="flex items-center gap-2 px-4 py-2 bg-solstice-gold text-forest-950 rounded-lg text-sm font-bold hover:bg-solstice-gold-light disabled:opacity-50 transition-colors"
           >
-            {committingPair ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4" />}
+            {committingPair ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <CheckCircle className="w-4 h-4" />
+            )}
             Save Pair
           </button>
         </div>
@@ -778,7 +870,9 @@ export default function PhotosTab() {
         {/* Existing pairs */}
         {config.beforeAfterPairs.length > 0 && (
           <div className="border-t border-white/10 pt-4 space-y-3">
-            <p className="text-forest-400 text-xs">{config.beforeAfterPairs.length} pair{config.beforeAfterPairs.length !== 1 ? "s" : ""}</p>
+            <p className="text-forest-400 text-xs">
+              {config.beforeAfterPairs.length} pair{config.beforeAfterPairs.length !== 1 ? "s" : ""}
+            </p>
             {config.beforeAfterPairs.map((pair) => (
               <div key={pair.id} className="flex items-center gap-3 card-glass rounded-xl p-3">
                 <div className="flex gap-2">
@@ -794,7 +888,9 @@ export default function PhotosTab() {
                     {pair.team_name ?? pair.team_id}
                   </p>
                   {pair.shift_minutes != null && (
-                    <p className="text-forest-400 text-xs">{formatShift(pair.shift_minutes)} shift</p>
+                    <p className="text-forest-400 text-xs">
+                      {formatShift(pair.shift_minutes)} shift
+                    </p>
                   )}
                 </div>
                 <button
@@ -802,7 +898,11 @@ export default function PhotosTab() {
                   disabled={!!deleting[pair.id]}
                   className="p-2 bg-red-600/20 hover:bg-red-600/40 text-red-300 rounded-lg transition-colors disabled:opacity-50"
                 >
-                  {deleting[pair.id] ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
+                  {deleting[pair.id] ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Trash2 className="w-4 h-4" />
+                  )}
                 </button>
               </div>
             ))}
