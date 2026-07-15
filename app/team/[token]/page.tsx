@@ -1,5 +1,11 @@
 import { notFound } from "next/navigation";
-import { getDb, getTeamByToken, getEventConfig, getShiftsForTeam } from "@/lib/db";
+import {
+  getDb,
+  getTeamByToken,
+  getEventConfig,
+  getShiftsForTeam,
+  getPledgesForTeam,
+} from "@/lib/db";
 import ManagePage from "./ManagePage";
 
 export const dynamic = "force-dynamic";
@@ -12,6 +18,15 @@ export default async function TeamManagePage({ params }: { params: Promise<{ tok
 
   const eventConfig = getEventConfig(db);
   const shifts = getShiftsForTeam(db, team.id);
+  const pledges = getPledgesForTeam(db, team.id);
 
-  return <ManagePage token={token} team={team} eventConfig={eventConfig} initialShifts={shifts} />;
+  return (
+    <ManagePage
+      token={token}
+      team={team}
+      eventConfig={eventConfig}
+      initialShifts={shifts}
+      initialPledges={pledges}
+    />
+  );
 }

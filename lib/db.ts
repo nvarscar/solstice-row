@@ -17,6 +17,21 @@ export interface Team {
   status: "pending" | "approved";
   registeredAt: string;
   manage_token: string;
+  pledge_token: string;
+}
+
+export type PledgeType = "flat" | "per_km";
+
+export interface Pledge {
+  id: string;
+  team_id: string;
+  name: string;
+  email: string;
+  type: PledgeType;
+  amount: number;
+  received: number;
+  received_at: string | null;
+  created_at: string;
 }
 
 export type BoatType = "8+" | "4+" | "4x" | "2x" | "1x" | "4-" | "2-";
@@ -206,6 +221,17 @@ function initSchema(db: Database.Database): void {
       seat_pos   INTEGER NOT NULL,
       rower_name TEXT NOT NULL DEFAULT ''
     );
+    CREATE TABLE IF NOT EXISTS pledges (
+      id          TEXT PRIMARY KEY,
+      team_id     TEXT NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
+      name        TEXT NOT NULL,
+      email       TEXT NOT NULL,
+      type        TEXT NOT NULL DEFAULT 'flat',
+      amount      REAL NOT NULL DEFAULT 0,
+      received    INTEGER NOT NULL DEFAULT 0,
+      received_at TEXT,
+      created_at  TEXT NOT NULL
+    );
   `);
 
   try {
@@ -228,6 +254,11 @@ function initSchema(db: Database.Database): void {
   }
   try {
     db.exec("ALTER TABLE teams ADD COLUMN manage_token TEXT NOT NULL DEFAULT ''");
+  } catch {
+    /* already exists */
+  }
+  try {
+    db.exec("ALTER TABLE teams ADD COLUMN pledge_token TEXT NOT NULL DEFAULT ''");
   } catch {
     /* already exists */
   }
@@ -402,6 +433,66 @@ export function getTeamByToken(db: Database.Database, token: string): Team | nul
   const row = db.prepare("SELECT * FROM teams WHERE manage_token = ?").get(token) as
     Team | undefined;
   return row ?? null;
+}
+
+export function getTeamByPledgeToken(db: Database.Database, token: string): Team | null {
+  if (!token) return null;
+  const row = db.prepare("SELECT * FROM teams WHERE pledge_token = ?").get(token) as
+    Team | undefined;
+  return row ?? null;
+}
+
+export function getPledgesForTeam(db: Database.Database, teamId: string): Pledge[] {
+  return db
+    .prepare("SELECT * FROM pledges WHERE team_id = ? ORDER BY created_at ASC")
+    .all(teamId) as Pledge[];
+}
+
+export function getAllPledges(db: Database.Database): (Pledge & { teamName: string })[] {
+  return db
+    .prepare(
+      `
+      SELECT p.*, t.name AS teamName
+      FROM pledges p
+      JOIN teams t ON t.id = p.team_id
+      ORDER BY t.name ASC, p.created_at ASC
+    `
+    )
+    .all() as (Pledge & { teamName: string })[];
+}
+
+export function createPledges(
+  db: Database.Database,
+  teamId: string,
+  entries: { name: string; email: string; type: PledgeType; amount: number }[]
+): Pledge[] {
+  const now = new Date().toISOString();
+  const insert = db.prepare(`
+    INSERT INTO pledges (id, team_id, name, email, type, amount, received, received_at, created_at)
+    VALUES (@id, @team_id, @name, @email, @type, @amount, 0, NULL, @created_at)
+  `);
+  const created: Pledge[] = [];
+  db.transaction(() => {
+    for (const entry of entries) {
+      const id = crypto.randomUUID();
+      insert.run({ id, team_id: teamId, created_at: now, ...entry });
+      created.push(db.prepare("SELECT * FROM pledges WHERE id = ?").get(id) as Pledge);
+    }
+  })();
+  return created;
+}
+
+export function markPledgeReceived(
+  db: Database.Database,
+  pledgeId: string,
+  received: boolean
+): Pledge | null {
+  const now = received ? new Date().toISOString() : null;
+  const result = db
+    .prepare("UPDATE pledges SET received = ?, received_at = ? WHERE id = ?")
+    .run(received ? 1 : 0, now, pledgeId);
+  if (result.changes === 0) return null;
+  return db.prepare("SELECT * FROM pledges WHERE id = ?").get(pledgeId) as Pledge;
 }
 
 export function getShiftsForTeam(db: Database.Database, teamId: string): TeamShiftWithSeats[] {
