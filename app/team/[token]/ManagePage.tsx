@@ -197,10 +197,15 @@ export default function ManagePage({ token, team, eventConfig, initialShifts }: 
           </p>
         </div>
 
-        <div ref={rowRef} className="relative flex gap-6 items-start">
+        <div
+          ref={rowRef}
+          className="relative flex flex-col items-center sm:flex-row sm:items-start gap-6"
+        >
           {/* Timeline */}
-          <div className="flex-shrink-0">
-            <h2 className="text-white font-semibold mb-3 text-sm">Shift Schedule</h2>
+          <div className="flex-shrink-0 w-full flex flex-col items-center sm:w-auto sm:items-stretch">
+            <h2 className="text-white font-semibold mb-3 text-sm text-center sm:text-left">
+              Shift Schedule
+            </h2>
             <ShiftTimeline
               eventStart={eventStart}
               eventEnd={eventEnd}
