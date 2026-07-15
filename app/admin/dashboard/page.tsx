@@ -24,10 +24,12 @@ import {
   Settings,
   Copy,
   ExternalLink,
+  HandCoins,
 } from "lucide-react";
 import clsx from "clsx";
 import { TIER_COLORS } from "@/lib/sponsor-colors";
 import PhotosTab from "./PhotosTab";
+import PledgesTab from "./PledgesTab";
 
 interface Team {
   id: string;
@@ -72,7 +74,15 @@ interface SponsorTier {
   sponsors: Sponsor[];
 }
 
-type Tab = "leaderboard" | "teams" | "schedule" | "sponsors" | "photos" | "settings" | "password";
+type Tab =
+  | "leaderboard"
+  | "teams"
+  | "pledges"
+  | "schedule"
+  | "sponsors"
+  | "photos"
+  | "settings"
+  | "password";
 
 interface EventConfig {
   siteUrl: string;
@@ -1202,6 +1212,7 @@ export default function DashboardPage() {
                 label: `Teams${pendingTeams.length ? ` (${pendingTeams.length})` : ""}`,
                 icon: ClipboardList,
               },
+              { id: "pledges", label: "Pledges", icon: HandCoins },
               { id: "schedule", label: "Schedule", icon: Calendar },
               { id: "sponsors", label: "Sponsors", icon: Star },
               { id: "photos", label: "Photos", icon: Camera },
@@ -1488,6 +1499,9 @@ export default function DashboardPage() {
             )}
           </div>
         )}
+
+        {/* ── Pledges Tab ── */}
+        {tab === "pledges" && <PledgesTab />}
 
         {/* ── Schedule Tab ── */}
         {tab === "schedule" && (

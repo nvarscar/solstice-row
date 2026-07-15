@@ -42,11 +42,12 @@ function insertTeam(overrides: Partial<DbModule.Team> = {}): DbModule.Team {
     status: overrides.status ?? "pending",
     registeredAt: overrides.registeredAt ?? new Date().toISOString(),
     manage_token: overrides.manage_token ?? "token-1",
+    pledge_token: overrides.pledge_token ?? "pledge-token-1",
   };
   db.prepare(
     `INSERT INTO teams
-      (id, name, captain, captainEmail, captainPhone, club, members, boatM, ergM, pledgePerKm, notes, status, registeredAt, manage_token)
-     VALUES (@id, @name, @captain, @captainEmail, @captainPhone, @club, @members, @boatM, @ergM, @pledgePerKm, @notes, @status, @registeredAt, @manage_token)`
+      (id, name, captain, captainEmail, captainPhone, club, members, boatM, ergM, pledgePerKm, notes, status, registeredAt, manage_token, pledge_token)
+     VALUES (@id, @name, @captain, @captainEmail, @captainPhone, @club, @members, @boatM, @ergM, @pledgePerKm, @notes, @status, @registeredAt, @manage_token, @pledge_token)`
   ).run(team);
   return team;
 }
@@ -264,5 +265,95 @@ describe("shifts and seats", () => {
       .prepare("SELECT * FROM shift_seats WHERE shift_id = ?")
       .all("shift-1");
     expect(remainingSeats).toEqual([]);
+  });
+});
+
+describe("getTeamByPledgeToken", () => {
+  it("returns null for an empty token", () => {
+    expect(dbLib.getTeamByPledgeToken(db, "")).toBeNull();
+  });
+
+  it("returns null when no team matches the token", () => {
+    expect(dbLib.getTeamByPledgeToken(db, "no-such-token")).toBeNull();
+  });
+
+  it("returns the team matching pledge_token", () => {
+    insertTeam({ id: "team-x", pledge_token: "pledge-abc" });
+    expect(dbLib.getTeamByPledgeToken(db, "pledge-abc")?.id).toBe("team-x");
+  });
+});
+
+describe("pledges", () => {
+  beforeEach(() => {
+    insertTeam({ id: "team-1", name: "Team One" });
+  });
+
+  it("creates pledges in bulk and lists them for a team", () => {
+    const created = dbLib.createPledges(db, "team-1", [
+      { name: "Alice", email: "alice@example.com", type: "flat", amount: 50 },
+      { name: "Bob", email: "bob@example.com", type: "per_km", amount: 2.5 },
+    ]);
+    expect(created).toHaveLength(2);
+    expect(created[0]).toMatchObject({ name: "Alice", type: "flat", amount: 50, received: 0 });
+
+    const pledges = dbLib.getPledgesForTeam(db, "team-1");
+    expect(pledges.map((p) => p.name)).toEqual(["Alice", "Bob"]);
+  });
+
+  it("scopes getPledgesForTeam to the given team", () => {
+    insertTeam({ id: "team-2", name: "Team Two" });
+    dbLib.createPledges(db, "team-1", [
+      { name: "Alice", email: "alice@example.com", type: "flat", amount: 50 },
+    ]);
+    dbLib.createPledges(db, "team-2", [
+      { name: "Carol", email: "carol@example.com", type: "flat", amount: 30 },
+    ]);
+    expect(dbLib.getPledgesForTeam(db, "team-1").map((p) => p.name)).toEqual(["Alice"]);
+    expect(dbLib.getPledgesForTeam(db, "team-2").map((p) => p.name)).toEqual(["Carol"]);
+  });
+
+  it("marks a pledge as received and sets received_at", () => {
+    const [pledge] = dbLib.createPledges(db, "team-1", [
+      { name: "Alice", email: "alice@example.com", type: "flat", amount: 50 },
+    ]);
+    const updated = dbLib.markPledgeReceived(db, pledge.id, true);
+    expect(updated?.received).toBe(1);
+    expect(updated?.received_at).not.toBeNull();
+  });
+
+  it("un-marks a pledge as received and clears received_at", () => {
+    const [pledge] = dbLib.createPledges(db, "team-1", [
+      { name: "Alice", email: "alice@example.com", type: "flat", amount: 50 },
+    ]);
+    dbLib.markPledgeReceived(db, pledge.id, true);
+    const updated = dbLib.markPledgeReceived(db, pledge.id, false);
+    expect(updated?.received).toBe(0);
+    expect(updated?.received_at).toBeNull();
+  });
+
+  it("returns null when marking a non-existent pledge as received", () => {
+    expect(dbLib.markPledgeReceived(db, "no-such-id", true)).toBeNull();
+  });
+
+  it("returns all pledges across teams joined with team name via getAllPledges", () => {
+    insertTeam({ id: "team-2", name: "Team Two" });
+    dbLib.createPledges(db, "team-1", [
+      { name: "Alice", email: "alice@example.com", type: "flat", amount: 50 },
+    ]);
+    dbLib.createPledges(db, "team-2", [
+      { name: "Carol", email: "carol@example.com", type: "per_km", amount: 1.5 },
+    ]);
+    const all = dbLib.getAllPledges(db);
+    expect(all).toHaveLength(2);
+    expect(all.find((p) => p.name === "Alice")?.teamName).toBe("Team One");
+    expect(all.find((p) => p.name === "Carol")?.teamName).toBe("Team Two");
+  });
+
+  it("cascades pledge deletion when the parent team is removed", () => {
+    dbLib.createPledges(db, "team-1", [
+      { name: "Alice", email: "alice@example.com", type: "flat", amount: 50 },
+    ]);
+    db.prepare("DELETE FROM teams WHERE id = ?").run("team-1");
+    expect(dbLib.getPledgesForTeam(db, "team-1")).toEqual([]);
   });
 });

@@ -2,8 +2,8 @@
 
 import { useState, useEffect, useRef, useLayoutEffect } from "react";
 import Link from "next/link";
-import { Waves, Copy, Check, FileDown } from "lucide-react";
-import type { Team, EventConfig, TeamShiftWithSeats } from "@/lib/db";
+import { Waves, Copy, Check, FileDown, HandCoins } from "lucide-react";
+import type { Team, EventConfig, TeamShiftWithSeats, Pledge } from "@/lib/db";
 import ShiftTimeline, { SHIFT_STROKE_COLORS } from "./ShiftTimeline";
 import ShiftEditor from "./ShiftEditor";
 import ShiftConnector from "./ShiftConnector";
@@ -13,6 +13,7 @@ interface ManagePageProps {
   team: Team;
   eventConfig: EventConfig;
   initialShifts: TeamShiftWithSeats[];
+  initialPledges: Pledge[];
 }
 
 function parseEventTime(t: string): number {
@@ -43,18 +44,35 @@ const BOAT_ROWERS: Record<string, { rowers: number; cox: boolean }> = {
   "2-": { rowers: 2, cox: false },
 };
 
-export default function ManagePage({ token, team, eventConfig, initialShifts }: ManagePageProps) {
+export default function ManagePage({
+  token,
+  team,
+  eventConfig,
+  initialShifts,
+  initialPledges,
+}: ManagePageProps) {
   const [shifts, setShifts] = useState<TeamShiftWithSeats[]>(initialShifts);
+  const [pledges] = useState<Pledge[]>(initialPledges);
   const [activeShift, setActiveShift] = useState<TeamShiftWithSeats | null>(null);
   const [copied, setCopied] = useState(false);
+  const [pledgeLinkCopied, setPledgeLinkCopied] = useState(false);
 
   const eventStart = parseEventTime(eventConfig.sunriseTime);
   const eventEnd = parseEventTime(eventConfig.sunsetTime);
 
   const [manageUrl, setManageUrl] = useState(`/team/${token}`);
+  const [pledgeUrl, setPledgeUrl] = useState(`/pledge/${team.pledge_token}`);
   useEffect(() => {
     setManageUrl(`${window.location.origin}/team/${token}`);
-  }, [token]);
+    setPledgeUrl(`${window.location.origin}/pledge/${team.pledge_token}`);
+  }, [token, team.pledge_token]);
+
+  const totalFlat = pledges
+    .filter((p) => p.type === "flat")
+    .reduce((sum, p) => sum + p.amount, 0);
+  const totalPerKm = pledges
+    .filter((p) => p.type === "per_km")
+    .reduce((sum, p) => sum + p.amount, 0);
 
   const rowRef = useRef<HTMLDivElement>(null);
   const [isMobile, setIsMobile] = useState(false);
@@ -195,6 +213,27 @@ export default function ManagePage({ token, team, eventConfig, initialShifts }: 
             {eventConfig.name} · {eventConfig.date} · {eventConfig.sunriseTime} –{" "}
             {eventConfig.sunsetTime}
           </p>
+        </div>
+
+        <div className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-xl px-4 py-3 mb-8">
+          <HandCoins className="w-4 h-4 text-solstice-gold flex-shrink-0" />
+          <span className="text-forest-400 text-xs flex-shrink-0">Pledge link:</span>
+          <span className="text-forest-200 text-sm truncate flex-1 font-mono">{pledgeUrl}</span>
+          <button
+            onClick={() => {
+              navigator.clipboard.writeText(pledgeUrl);
+              setPledgeLinkCopied(true);
+              setTimeout(() => setPledgeLinkCopied(false), 2000);
+            }}
+            className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-forest-300 hover:text-white transition-colors flex-shrink-0"
+            title="Copy pledge link"
+          >
+            {pledgeLinkCopied ? (
+              <Check className="w-4 h-4 text-green-400" />
+            ) : (
+              <Copy className="w-4 h-4" />
+            )}
+          </button>
         </div>
 
         <div
@@ -379,6 +418,78 @@ export default function ManagePage({ token, team, eventConfig, initialShifts }: 
             </div>
           </div>
         )}
+
+        {/* Pledges table */}
+        <div className="mt-10">
+          <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
+            <h2 className="text-white font-semibold">Pledges</h2>
+            <div className="flex items-center gap-4 text-xs">
+              <span className="text-forest-400">
+                Total pledged:{" "}
+                <span className="text-solstice-gold font-semibold">
+                  ${totalFlat.toFixed(2)}
+                </span>
+              </span>
+              <span className="text-forest-400">
+                Total per-km:{" "}
+                <span className="text-solstice-gold font-semibold">
+                  ${totalPerKm.toFixed(2)} / km
+                </span>
+              </span>
+            </div>
+          </div>
+          {pledges.length === 0 ? (
+            <p className="text-forest-500 text-sm">
+              No pledges yet. Share your pledge link above to start collecting support.
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-white/10">
+                    <th className="text-left py-2 px-3 text-forest-400 font-medium text-xs">
+                      Name
+                    </th>
+                    <th className="text-left py-2 px-3 text-forest-400 font-medium text-xs">
+                      Email
+                    </th>
+                    <th className="text-left py-2 px-3 text-forest-400 font-medium text-xs">
+                      Type
+                    </th>
+                    <th className="text-left py-2 px-3 text-forest-400 font-medium text-xs">
+                      Amount
+                    </th>
+                    <th className="text-left py-2 px-3 text-forest-400 font-medium text-xs">
+                      Received
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {pledges.map((p) => (
+                    <tr key={p.id} className="border-b border-white/5">
+                      <td className="py-2 px-3 text-white text-xs">{p.name}</td>
+                      <td className="py-2 px-3 text-forest-300 text-xs">{p.email}</td>
+                      <td className="py-2 px-3 text-forest-300 text-xs">
+                        {p.type === "flat" ? "Flat $" : "$ / km"}
+                      </td>
+                      <td className="py-2 px-3 text-solstice-gold text-xs font-mono">
+                        ${p.amount.toFixed(2)}
+                        {p.type === "per_km" ? " / km" : ""}
+                      </td>
+                      <td className="py-2 px-3 text-xs">
+                        {p.received ? (
+                          <span className="text-green-400">Received</span>
+                        ) : (
+                          <span className="text-forest-500">Pending</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
       </main>
     </div>
   );

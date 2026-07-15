@@ -47,7 +47,9 @@ export default function RegisterForm({ siteKey }: { siteKey: string }) {
   const [submitted, setSubmitted] = useState(false);
   const [submittedName, setSubmittedName] = useState("");
   const [manageToken, setManageToken] = useState("");
+  const [pledgeToken, setPledgeToken] = useState("");
   const [copied, setCopied] = useState(false);
+  const [pledgeCopied, setPledgeCopied] = useState(false);
   const [error, setError] = useState("");
   const turnstileRef = useRef<TurnstileInstance>(null);
 
@@ -84,6 +86,7 @@ export default function RegisterForm({ siteKey }: { siteKey: string }) {
         const d = await res.json();
         setSubmittedName(form.name);
         setManageToken(d.manageToken ?? "");
+        setPledgeToken(d.pledgeToken ?? "");
         setSubmitted(true);
       } else {
         const d = await res.json();
@@ -175,6 +178,40 @@ export default function RegisterForm({ siteKey }: { siteKey: string }) {
                   <ExternalLink className="w-4 h-4" />
                   Manage My Team
                 </a>
+              </div>
+            )}
+
+            {pledgeToken && (
+              <div className="card-glass rounded-2xl p-6 mb-6">
+                <h2 className="text-white font-semibold mb-1">Your Pledge Link</h2>
+                <p className="text-forest-400 text-sm mb-4">
+                  Share this link with supporters — anyone with it can pledge a flat donation or a
+                  per-kilometre amount to your team.
+                </p>
+                <div className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-xl px-4 py-3">
+                  <span className="text-forest-200 text-sm break-all flex-1 font-mono">
+                    {typeof window !== "undefined"
+                      ? `${window.location.origin}/pledge/${pledgeToken}`
+                      : `/pledge/${pledgeToken}`}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const url = `${window.location.origin}/pledge/${pledgeToken}`;
+                      navigator.clipboard.writeText(url);
+                      setPledgeCopied(true);
+                      setTimeout(() => setPledgeCopied(false), 2000);
+                    }}
+                    className="flex-shrink-0 p-2 rounded-lg bg-white/10 hover:bg-white/20 text-forest-200 hover:text-white transition-colors"
+                    title="Copy link"
+                  >
+                    {pledgeCopied ? (
+                      <Check className="w-4 h-4 text-green-400" />
+                    ) : (
+                      <Copy className="w-4 h-4" />
+                    )}
+                  </button>
+                </div>
               </div>
             )}
 

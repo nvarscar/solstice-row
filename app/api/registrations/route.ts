@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getDb, getEventConfig } from "@/lib/db";
-
-const TURNSTILE_SECRET_KEY = process.env.TURNSTILE_SECRET_KEY ?? null;
+import { verifyTurnstileToken } from "@/lib/turnstile";
 
 function slugify(name: string): string {
   return name
@@ -9,32 +8,6 @@ function slugify(name: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "")
     .slice(0, 48);
-}
-
-async function verifyTurnstileToken(token: string): Promise<boolean> {
-  if (!TURNSTILE_SECRET_KEY) {
-    console.error("TURNSTILE_SECRET_KEY is not configured — registration blocked");
-    return false;
-  }
-  const formData = new URLSearchParams();
-  formData.append("secret", TURNSTILE_SECRET_KEY);
-  formData.append("response", token);
-
-  try {
-    const result = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-      method: "POST",
-      body: formData,
-      headers: {
-        "Content-Type": "application/x-www-form-urlencoded",
-      },
-    });
-
-    const outcome = await result.json();
-    return outcome.success === true;
-  } catch (err) {
-    console.error("Turnstile verification error:", err);
-    return false;
-  }
 }
 
 export async function POST(request: NextRequest) {
@@ -101,6 +74,7 @@ export async function POST(request: NextRequest) {
     }
 
     const manageToken = crypto.randomUUID();
+    const pledgeToken = crypto.randomUUID();
 
     const newTeam = {
       id,
@@ -117,22 +91,23 @@ export async function POST(request: NextRequest) {
       status: "pending",
       registeredAt: new Date().toISOString(),
       manage_token: manageToken,
+      pledge_token: pledgeToken,
     };
 
     db.prepare(
       `
       INSERT INTO teams
         (id, name, captain, captainEmail, captainPhone, club, members, boatM, ergM,
-         pledgePerKm, notes, status, registeredAt, manage_token)
+         pledgePerKm, notes, status, registeredAt, manage_token, pledge_token)
       VALUES
         (@id, @name, @captain, @captainEmail, @captainPhone, @club, @members, @boatM, @ergM,
-         @pledgePerKm, @notes, @status, @registeredAt, @manage_token)
+         @pledgePerKm, @notes, @status, @registeredAt, @manage_token, @pledge_token)
     `
     ).run(newTeam);
 
     db.prepare("UPDATE meta SET value = ? WHERE key = 'lastUpdated'").run(new Date().toISOString());
 
-    return NextResponse.json({ success: true, id, manageToken });
+    return NextResponse.json({ success: true, id, manageToken, pledgeToken });
   } catch (err) {
     console.error("Registration error:", err);
     return NextResponse.json({ error: "Failed to register team" }, { status: 500 });
