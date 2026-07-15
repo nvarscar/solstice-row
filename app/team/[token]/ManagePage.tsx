@@ -75,11 +75,19 @@ export default function ManagePage({
   const rowRef = useRef<HTMLDivElement>(null);
   const [isMobile, setIsMobile] = useState(false);
   const [editorTopOffset, setEditorTopOffset] = useState(0);
+
+  useLayoutEffect(() => {
+    function checkMobile() {
+      setIsMobile(window.innerWidth < 640);
+    }
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
+
   useLayoutEffect(() => {
     function recalc() {
-      const mobile = window.innerWidth < 640;
-      setIsMobile(mobile);
-      if (mobile) {
+      if (isMobile) {
         setEditorTopOffset(0);
         return;
       }
@@ -113,7 +121,11 @@ export default function ManagePage({
     recalc();
     window.addEventListener("resize", recalc);
     return () => window.removeEventListener("resize", recalc);
-  });
+    // Deliberately depend on primitives, not `activeShift` itself: handleShiftsChange
+    // replaces it with a new object on every drag tick even when unchanged, which
+    // would reintroduce needless recalculation on unrelated interactions.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeShift?.id, activeShift?.start_min, activeShift?.end_min, isMobile]);
 
   function handleShiftSaved(updated: TeamShiftWithSeats) {
     setShifts((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
