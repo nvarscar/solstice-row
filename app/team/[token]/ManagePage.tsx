@@ -67,9 +67,7 @@ export default function ManagePage({
     setPledgeUrl(`${window.location.origin}/pledge/${team.pledge_token}`);
   }, [token, team.pledge_token]);
 
-  const totalFlat = pledges
-    .filter((p) => p.type === "flat")
-    .reduce((sum, p) => sum + p.amount, 0);
+  const totalFlat = pledges.filter((p) => p.type === "flat").reduce((sum, p) => sum + p.amount, 0);
   const totalPerKm = pledges
     .filter((p) => p.type === "per_km")
     .reduce((sum, p) => sum + p.amount, 0);
@@ -426,9 +424,7 @@ export default function ManagePage({
             <div className="flex items-center gap-4 text-xs">
               <span className="text-forest-400">
                 Total pledged:{" "}
-                <span className="text-solstice-gold font-semibold">
-                  ${totalFlat.toFixed(2)}
-                </span>
+                <span className="text-solstice-gold font-semibold">${totalFlat.toFixed(2)}</span>
               </span>
               <span className="text-forest-400">
                 Total per-km:{" "}

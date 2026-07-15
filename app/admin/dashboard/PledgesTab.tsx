@@ -103,9 +103,7 @@ export default function PledgesTab() {
               <div className="flex items-center gap-4 text-xs">
                 <span className="text-forest-400">
                   Total:{" "}
-                  <span className="text-solstice-gold font-semibold">
-                    ${totalFlat.toFixed(2)}
-                  </span>
+                  <span className="text-solstice-gold font-semibold">${totalFlat.toFixed(2)}</span>
                 </span>
                 <span className="text-forest-400">
                   Per-km:{" "}

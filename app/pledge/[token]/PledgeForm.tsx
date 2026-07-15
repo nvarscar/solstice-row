@@ -2,15 +2,7 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
-import {
-  Waves,
-  ArrowLeft,
-  CheckCircle,
-  AlertCircle,
-  Loader2,
-  Plus,
-  Trash2,
-} from "lucide-react";
+import { Waves, ArrowLeft, CheckCircle, AlertCircle, Loader2, Plus, Trash2 } from "lucide-react";
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 
 interface PledgeRow {
@@ -133,8 +125,8 @@ export default function PledgeForm({
             <h1 className="text-white text-3xl font-bold mb-3">Thank You!</h1>
             <p className="text-forest-300 text-lg mb-8">
               Your pledge{rows.length > 1 ? "s" : ""} to support{" "}
-              <span className="text-solstice-gold font-semibold">{teamName}</span> {rows.length > 1 ? "have" : "has"}{" "}
-              been recorded.
+              <span className="text-solstice-gold font-semibold">{teamName}</span>{" "}
+              {rows.length > 1 ? "have" : "has"} been recorded.
             </p>
             <Link
               href="/"

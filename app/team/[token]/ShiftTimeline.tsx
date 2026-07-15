@@ -333,7 +333,7 @@ export default function ShiftTimeline({
   }
 
   async function createShift(start: number, end: number) {
-    const id = `${idPrefix}-${Date.now()}`;
+    const id = `${idPrefix}-${crypto.randomUUID()}`;
     const res = await fetch(`/api/team/${token}/shifts`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -874,7 +874,8 @@ export default function ShiftTimeline({
       </div>
 
       <p className="text-forest-500 text-xs">
-        Click a shift to edit seats. Drag edges to resize (snaps to 15 min), or use the arrow buttons on mobile.
+        Click a shift to edit seats. Drag edges to resize (snaps to 15 min), or use the arrow
+        buttons on mobile.
       </p>
     </div>
   );

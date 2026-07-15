@@ -13,7 +13,10 @@ interface PledgeInput {
   amount: number | string;
 }
 
-export async function POST(request: NextRequest, { params }: { params: Promise<{ token: string }> }) {
+export async function POST(
+  request: NextRequest,
+  { params }: { params: Promise<{ token: string }> }
+) {
   try {
     const { token } = await params;
     const db = getDb();
@@ -57,19 +60,32 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       const name = String(entry.name ?? "").trim();
       const email = String(entry.email ?? "").trim();
       const type = entry.type === "per_km" ? "per_km" : "flat";
-      const amount = typeof entry.amount === "number" ? entry.amount : parseFloat(String(entry.amount));
+      const amount =
+        typeof entry.amount === "number" ? entry.amount : parseFloat(String(entry.amount));
 
       if (!name) {
-        return NextResponse.json({ error: "Name is required for every pledge entry" }, { status: 400 });
+        return NextResponse.json(
+          { error: "Name is required for every pledge entry" },
+          { status: 400 }
+        );
       }
       if (name.length > 100) {
-        return NextResponse.json({ error: "Name exceeds maximum length of 100 characters" }, { status: 400 });
+        return NextResponse.json(
+          { error: "Name exceeds maximum length of 100 characters" },
+          { status: 400 }
+        );
       }
       if (!EMAIL_RE.test(email)) {
-        return NextResponse.json({ error: "A valid email is required for every pledge entry" }, { status: 400 });
+        return NextResponse.json(
+          { error: "A valid email is required for every pledge entry" },
+          { status: 400 }
+        );
       }
       if (email.length > 254) {
-        return NextResponse.json({ error: "Email exceeds maximum length of 254 characters" }, { status: 400 });
+        return NextResponse.json(
+          { error: "Email exceeds maximum length of 254 characters" },
+          { status: 400 }
+        );
       }
       if (!Number.isFinite(amount) || amount <= 0 || amount > MAX_AMOUNT) {
         return NextResponse.json(
