@@ -29,10 +29,14 @@ const inputClass =
 export default function PledgeForm({
   token,
   teamName,
+  eventName,
+  cause,
   siteKey,
 }: {
   token: string;
   teamName: string;
+  eventName: string;
+  cause: string;
   siteKey: string;
 }) {
   const [rows, setRows] = useState<PledgeRow[]>([newRow()]);
@@ -122,11 +126,13 @@ export default function PledgeForm({
             <div className="flex items-center justify-center w-16 h-16 rounded-full bg-green-500/20 border border-green-500/30 mx-auto mb-6">
               <CheckCircle className="w-8 h-8 text-green-400" />
             </div>
-            <h1 className="text-white text-3xl font-bold mb-3">Thank You!</h1>
+            <h1 className="text-white text-3xl font-bold mb-3">Your Pledge Is On Record</h1>
             <p className="text-forest-300 text-lg mb-8">
-              Your pledge{rows.length > 1 ? "s" : ""} to support{" "}
+              Your pledge{rows.length > 1 ? "s" : ""} of support for{" "}
               <span className="text-solstice-gold font-semibold">{teamName}</span>{" "}
-              {rows.length > 1 ? "have" : "has"} been recorded.
+              {rows.length > 1 ? "have" : "has"} been formally entered into the record. Thank you
+              for standing behind this crew and this cause &mdash; your commitment carries them
+              forward.
             </p>
             <Link
               href="/"
@@ -139,11 +145,17 @@ export default function PledgeForm({
           <>
             <div className="mb-8">
               <span className="text-solstice-gold text-sm font-semibold uppercase tracking-widest">
-                Pledge Your Support
+                Official Pledge of Support
               </span>
               <h1 className="text-white text-4xl font-bold mt-2 mb-2">{teamName}</h1>
+              <p className="text-forest-300 mb-2">
+                By completing this form, you are making a formal pledge to support{" "}
+                <span className="text-white font-medium">{teamName}</span>&apos;s row at {eventName}
+                , directed toward {cause}
+              </p>
               <p className="text-forest-300">
-                Support this team&apos;s row with a flat donation or a per-kilometre pledge.
+                Consider this your signature of support &mdash; recorded and honoured the same as a
+                pledge signed on paper.
               </p>
             </div>
 
@@ -151,7 +163,7 @@ export default function PledgeForm({
               {rows.map((row, i) => (
                 <div key={row.key} className="card-glass rounded-2xl p-6 relative">
                   <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-white font-semibold">Pledge {i + 1}</h2>
+                    <h2 className="text-white font-semibold">Pledge Statement {i + 1}</h2>
                     {rows.length > 1 && (
                       <button
                         type="button"
@@ -270,6 +282,12 @@ export default function PledgeForm({
                 </div>
               )}
 
+              <p className="text-center text-forest-400 text-xs italic border-t border-white/10 pt-5">
+                By submitting, I pledge the amount{rows.length > 1 ? "s" : ""} above in support of{" "}
+                {teamName} and {eventName}. This constitutes my formal, good-faith commitment to
+                honour this pledge in full.
+              </p>
+
               <button
                 type="submit"
                 disabled={submitting}
@@ -281,7 +299,7 @@ export default function PledgeForm({
                     Submitting…
                   </>
                 ) : (
-                  "Submit Pledge"
+                  "Sign & Submit My Pledge"
                 )}
               </button>
             </form>

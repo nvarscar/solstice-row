@@ -1,0 +1,59 @@
+{
+  "name": "Solstice Row",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": ".."
+  },
+  "workspaceFolder": "/workspace",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind,consistency=cached",
+  "remoteUser": "node",
+
+  // Adds the docker CLI and mounts the host's docker.sock into the
+  // container so `docker` / `docker compose` work here too (e.g. to run
+  // the "external docker" stack in docker-compose.yml/.dev.yml without
+  // leaving the dev container).
+  "features": {
+    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {}
+  },
+
+  // node_modules and .next live in named volumes rather than the bind mount:
+  // the container is Linux and native deps (better-sqlite3, sharp) must not
+  // collide with any macOS/Windows host install of the same packages.
+  "mounts": [
+    "source=solstice-row-node_modules,target=/workspace/node_modules,type=volume",
+    "source=solstice-row-next-cache,target=/workspace/.next,type=volume"
+  ],
+
+  "postCreateCommand": "npm ci",
+
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": {
+      "label": "Next.js dev server",
+      "onAutoForward": "notify"
+    }
+  },
+
+  "remoteEnv": {
+    "WATCHPACK_POLLING": "true",
+    // Cloudflare's public test keys — always pass, no real secret needed for local dev.
+    "TURNSTILE_SITE_KEY": "1x00000000000000000000AA",
+    "TURNSTILE_SECRET_KEY": "1x0000000000000000000000000000000AA"
+  },
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "bradlc.vscode-tailwindcss",
+        "ms-azuretools.vscode-docker",
+        "anthropic.claude-code"
+      ],
+      "settings": {
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
+        "editor.formatOnSave": true
+      }
+    }
+  }
+}

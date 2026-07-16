@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { Loader2, AlertCircle, HandCoins } from "lucide-react";
+import { Loader2, AlertCircle, HandCoins, FileDown } from "lucide-react";
 import type { Pledge } from "@/lib/db";
+import { downloadPledgePdf } from "@/lib/pledgePdf";
 
 interface PledgeRow extends Pledge {
   teamName: string;
@@ -111,6 +112,13 @@ export default function PledgesTab() {
                     ${totalPerKm.toFixed(2)} / km
                   </span>
                 </span>
+                <button
+                  onClick={() => downloadPledgePdf(teamName, rows)}
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-white/10 hover:bg-white/20 text-forest-200 text-xs rounded-lg transition-colors"
+                >
+                  <FileDown className="w-3.5 h-3.5" />
+                  Download PDF
+                </button>
               </div>
             </div>
             <div className="overflow-x-auto">
