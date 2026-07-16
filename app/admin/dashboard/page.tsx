@@ -218,9 +218,7 @@ function TeamEditCard({
   const manageUrl = team.manage_token ? `${origin}/team/${team.manage_token}` : null;
 
   const teamPledges = pledges.filter((p) => p.team_id === team.id);
-  const totalFlat = teamPledges
-    .filter((p) => p.type === "flat")
-    .reduce((s, p) => s + p.amount, 0);
+  const totalFlat = teamPledges.filter((p) => p.type === "flat").reduce((s, p) => s + p.amount, 0);
   const totalPerKm = teamPledges
     .filter((p) => p.type === "per_km")
     .reduce((s, p) => s + p.amount, 0);

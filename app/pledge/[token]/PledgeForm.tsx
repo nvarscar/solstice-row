@@ -148,12 +148,14 @@ export default function PledgeForm({
                 Official Pledge of Support
               </span>
               <h1 className="text-white text-4xl font-bold mt-2 mb-2">{teamName}</h1>
-              <p className="text-forest-300">
+              <p className="text-forest-300 mb-2">
                 By completing this form, you are making a formal pledge to support{" "}
-                <span className="text-white font-medium">{teamName}</span>&apos;s row at{" "}
-                {eventName}, directed toward {cause}
-                {" "}Consider this your signature of support
-                &mdash; recorded and honoured the same as a pledge signed on paper.
+                <span className="text-white font-medium">{teamName}</span>&apos;s row at {eventName}
+                , directed toward {cause}
+              </p>
+              <p className="text-forest-300">
+                Consider this your signature of support &mdash; recorded and honoured the same as a
+                pledge signed on paper.
               </p>
             </div>
 

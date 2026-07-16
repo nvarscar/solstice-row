@@ -263,9 +263,8 @@ export default function RegisterForm({ siteKey }: { siteKey: string }) {
                   </div>
                 </div>
                 <p className="text-forest-500 text-xs mt-4">
-                  You&apos;ll add your rowers when you build your shift schedule after
-                  registering — team size is calculated automatically from who&apos;s assigned
-                  to a shift.
+                  You&apos;ll add your rowers when you build your shift schedule after registering —
+                  team size is calculated automatically from who&apos;s assigned to a shift.
                 </p>
               </div>
 
