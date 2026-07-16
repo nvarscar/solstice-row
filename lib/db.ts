@@ -400,15 +400,45 @@ export function saveScheduleItems(db: Database.Database, items: ScheduleItem[]):
   return sorted;
 }
 
+function getUniqueMemberCounts(db: Database.Database): Map<string, number> {
+  const rows = db
+    .prepare(
+      `
+      SELECT ts.team_id AS teamId, COUNT(DISTINCT LOWER(TRIM(ss.rower_name))) AS cnt
+      FROM shift_seats ss
+      JOIN team_shifts ts ON ts.id = ss.shift_id
+      WHERE TRIM(ss.rower_name) != ''
+      GROUP BY ts.team_id
+    `
+    )
+    .all() as { teamId: string; cnt: number }[];
+  return new Map(rows.map((r) => [r.teamId, r.cnt]));
+}
+
+export function getUniqueMemberCount(db: Database.Database, teamId: string): number {
+  const row = db
+    .prepare(
+      `
+      SELECT COUNT(DISTINCT LOWER(TRIM(ss.rower_name))) AS cnt
+      FROM shift_seats ss
+      JOIN team_shifts ts ON ts.id = ss.shift_id
+      WHERE ts.team_id = ? AND TRIM(ss.rower_name) != ''
+    `
+    )
+    .get(teamId) as { cnt: number };
+  return row.cnt;
+}
+
 export function getAllTeams(db: Database.Database): TeamsData {
   const rows = db.prepare("SELECT key, value FROM meta").all() as { key: string; value: string }[];
   const meta = Object.fromEntries(rows.map(({ key, value }) => [key, value]));
   const teams = db.prepare("SELECT * FROM teams ORDER BY registeredAt ASC").all() as Team[];
+  const memberCounts = getUniqueMemberCounts(db);
   return {
     eventYear: meta.eventYear ?? "",
     eventDate: meta.eventDate ?? "",
     lastUpdated: meta.lastUpdated ?? new Date().toISOString(),
-    teams,
+    teams: teams.map((team) => ({ ...team, members: memberCounts.get(team.id) ?? 0 })),
   };
 }
 
@@ -432,14 +462,16 @@ export function getTeamByToken(db: Database.Database, token: string): Team | nul
   if (!token) return null;
   const row = db.prepare("SELECT * FROM teams WHERE manage_token = ?").get(token) as
     Team | undefined;
-  return row ?? null;
+  if (!row) return null;
+  return { ...row, members: getUniqueMemberCount(db, row.id) };
 }
 
 export function getTeamByPledgeToken(db: Database.Database, token: string): Team | null {
   if (!token) return null;
   const row = db.prepare("SELECT * FROM teams WHERE pledge_token = ?").get(token) as
     Team | undefined;
-  return row ?? null;
+  if (!row) return null;
+  return { ...row, members: getUniqueMemberCount(db, row.id) };
 }
 
 export function getPledgesForTeam(db: Database.Database, teamId: string): Pledge[] {

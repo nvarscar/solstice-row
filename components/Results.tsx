@@ -8,7 +8,6 @@ interface Team {
   boatM: number;
   ergM: number;
   club: string;
-  pledgePerKm: number;
 }
 
 interface TeamsData {
@@ -56,7 +55,6 @@ export default function Results({ teamsData }: ResultsProps) {
         <div className="space-y-3 mb-10">
           {sorted.map((team, rank) => {
             const total = team.boatM + team.ergM;
-            const estRaised = ((total / 1000) * team.pledgePerKm).toFixed(2);
             const style = rankStyle[rank] ?? "bg-white/5 border-white/10 text-forest-300";
             return (
               <div
@@ -99,10 +97,6 @@ export default function Results({ teamsData }: ResultsProps) {
                     <Dumbbell className="w-4 h-4 text-forest-400 flex-shrink-0" />
                     <span className="text-forest-300">Erg:</span>
                     <span className="text-white font-medium">{team.ergM.toLocaleString()} m</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-sm ml-auto">
-                    <span className="text-forest-400">Est. raised:</span>
-                    <span className="text-solstice-gold font-semibold">${estRaised}</span>
                   </div>
                 </div>
               </div>

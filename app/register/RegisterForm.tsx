@@ -20,8 +20,6 @@ interface FormData {
   captainEmail: string;
   captainPhone: string;
   club: string;
-  members: string;
-  pledgePerKm: string;
   notes: string;
   turnstileToken: string;
 }
@@ -32,8 +30,6 @@ const INITIAL: FormData = {
   captainEmail: "",
   captainPhone: "",
   club: "",
-  members: "1",
-  pledgePerKm: "",
   notes: "",
   turnstileToken: "",
 };
@@ -76,8 +72,6 @@ export default function RegisterForm({ siteKey }: { siteKey: string }) {
           captainEmail: form.captainEmail,
           captainPhone: form.captainPhone,
           club: form.club,
-          members: parseInt(form.members) || 1,
-          pledgePerKm: parseFloat(form.pledgePerKm) || 0,
           notes: form.notes,
           turnstileToken: form.turnstileToken,
         }),
@@ -267,21 +261,12 @@ export default function RegisterForm({ siteKey }: { siteKey: string }) {
                       className={inputClass}
                     />
                   </div>
-                  <div>
-                    <label className="block text-sm text-forest-200 mb-1.5">
-                      Number of Rowers <span className="text-red-400">*</span>
-                    </label>
-                    <input
-                      type="number"
-                      min="1"
-                      max="20"
-                      value={form.members}
-                      onChange={(e) => set("members", e.target.value)}
-                      required
-                      className={inputClass}
-                    />
-                  </div>
                 </div>
+                <p className="text-forest-500 text-xs mt-4">
+                  You&apos;ll add your rowers when you build your shift schedule after
+                  registering — team size is calculated automatically from who&apos;s assigned
+                  to a shift.
+                </p>
               </div>
 
               {/* Captain Contact */}
@@ -324,40 +309,6 @@ export default function RegisterForm({ siteKey }: { siteKey: string }) {
                       className={inputClass}
                     />
                   </div>
-                </div>
-              </div>
-
-              {/* Fundraising */}
-              <div className="card-glass rounded-2xl p-6">
-                <h2 className="text-white font-semibold mb-1">Fundraising</h2>
-                <p className="text-forest-400 text-sm mb-4">
-                  Optional — helps track your team&apos;s fundraising goal on the leaderboard.
-                </p>
-                <div>
-                  <label className="block text-sm text-forest-200 mb-1.5">
-                    Pledge rate ($ per km)
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    value={form.pledgePerKm}
-                    onChange={(e) => set("pledgePerKm", e.target.value)}
-                    placeholder="e.g. 2.50"
-                    className="w-full sm:max-w-xs bg-white/10 border border-white/20 rounded-lg px-4 py-2.5 text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-solstice-gold/50 focus:border-solstice-gold/50 transition-all"
-                  />
-                  <p className="text-forest-500 text-xs mt-1.5">
-                    Average pledge is $2–$3 per km. Donors may pledge on the{" "}
-                    <a
-                      href="https://vcrc.bc.ca/donate"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-solstice-gold hover:underline"
-                    >
-                      VCRC donation page
-                    </a>
-                    .
-                  </p>
                 </div>
               </div>
 

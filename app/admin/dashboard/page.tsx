@@ -41,7 +41,6 @@ interface Team {
   boatM: number;
   ergM: number;
   club: string;
-  pledgePerKm: number;
   notes: string;
   status: "pending" | "approved";
   registeredAt: string;
@@ -53,6 +52,12 @@ interface TeamsData {
   eventDate: string;
   lastUpdated: string;
   teams: Team[];
+}
+
+interface PledgeSummary {
+  team_id: string;
+  type: "flat" | "per_km";
+  amount: number;
 }
 
 interface ScheduleItem {
@@ -183,6 +188,7 @@ function Field({
 
 function TeamEditCard({
   team,
+  pledges,
   isDirty,
   isSaving,
   saveStatus,
@@ -193,6 +199,7 @@ function TeamEditCard({
   onDelete,
 }: {
   team: Team;
+  pledges: PledgeSummary[];
   isDirty: boolean;
   isSaving: boolean;
   saveStatus: "ok" | "err" | null;
@@ -202,8 +209,6 @@ function TeamEditCard({
   onRevoke?: () => void;
   onDelete: () => void;
 }) {
-  const [membersDraft, setMembersDraft] = useState<string | null>(null);
-  const [pledgeDraft, setPledgeDraft] = useState<string | null>(null);
   const [linkCopied, setLinkCopied] = useState(false);
 
   const [origin, setOrigin] = useState("");
@@ -211,6 +216,14 @@ function TeamEditCard({
     setOrigin(window.location.origin);
   }, []);
   const manageUrl = team.manage_token ? `${origin}/team/${team.manage_token}` : null;
+
+  const teamPledges = pledges.filter((p) => p.team_id === team.id);
+  const totalFlat = teamPledges
+    .filter((p) => p.type === "flat")
+    .reduce((s, p) => s + p.amount, 0);
+  const totalPerKm = teamPledges
+    .filter((p) => p.type === "per_km")
+    .reduce((s, p) => s + p.amount, 0);
 
   return (
     <div className="card-glass rounded-2xl p-5 space-y-4">
@@ -284,49 +297,6 @@ function TeamEditCard({
         </div>
       </div>
 
-      {manageUrl ? (
-        <div className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-xl px-3 py-2">
-          <span className="text-xs text-forest-400 flex-shrink-0">Manage link:</span>
-          <a
-            href={manageUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-forest-300 text-xs font-mono truncate flex-1 hover:text-white transition-colors"
-          >
-            {manageUrl}
-          </a>
-          <button
-            type="button"
-            onClick={() => {
-              navigator.clipboard.writeText(manageUrl);
-              setLinkCopied(true);
-              setTimeout(() => setLinkCopied(false), 2000);
-            }}
-            className="flex-shrink-0 p-1.5 rounded-lg hover:bg-white/10 text-forest-400 hover:text-white transition-colors"
-            title="Copy management link"
-          >
-            {linkCopied ? (
-              <Check className="w-3.5 h-3.5 text-green-400" />
-            ) : (
-              <Copy className="w-3.5 h-3.5" />
-            )}
-          </button>
-          <a
-            href={manageUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex-shrink-0 p-1.5 rounded-lg hover:bg-white/10 text-forest-400 hover:text-white transition-colors"
-            title="Open management page"
-          >
-            <ExternalLink className="w-3.5 h-3.5" />
-          </a>
-        </div>
-      ) : (
-        <p className="text-forest-600 text-xs">
-          No management token — registered before this feature.
-        </p>
-      )}
-
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <Field label="Team Name" value={team.name} onChange={(v) => onChange("name", v)} required />
         <Field
@@ -353,37 +323,74 @@ function TeamEditCard({
           type="tel"
         />
         <Field
-          label="Number of Members"
-          value={membersDraft ?? String(team.members)}
-          onChange={(v) => setMembersDraft(v)}
-          onBlur={() => {
-            if (membersDraft !== null) {
-              onChange("members", parseInt(membersDraft) || 1);
-              setMembersDraft(null);
-            }
-          }}
-          type="number"
-        />
-        <Field
-          label="Pledge Rate ($ / km)"
-          value={pledgeDraft ?? String(team.pledgePerKm)}
-          onChange={(v) => setPledgeDraft(v)}
-          onBlur={() => {
-            if (pledgeDraft !== null) {
-              onChange("pledgePerKm", parseFloat(pledgeDraft) || 0);
-              setPledgeDraft(null);
-            }
-          }}
-          type="number"
-          placeholder="0.00"
-        />
-        <Field
           label="Notes"
           value={team.notes}
           onChange={(v) => onChange("notes", v)}
           placeholder="Any special notes…"
           multiline
         />
+      </div>
+
+      <div className="bg-white/5 border border-white/10 rounded-xl p-4 space-y-3">
+        <div className="grid grid-cols-3 gap-3">
+          <div className="bg-white/5 border border-white/10 rounded-lg p-3">
+            <p className="text-forest-400 text-xs mb-0.5">Members</p>
+            <p className="text-white font-medium text-sm">{team.members}</p>
+          </div>
+          <div className="bg-white/5 border border-white/10 rounded-lg p-3">
+            <p className="text-forest-400 text-xs mb-0.5">Pledged (flat)</p>
+            <p className="text-white font-medium text-sm">${totalFlat.toFixed(2)}</p>
+          </div>
+          <div className="bg-white/5 border border-white/10 rounded-lg p-3">
+            <p className="text-forest-400 text-xs mb-0.5">Pledged (per km)</p>
+            <p className="text-white font-medium text-sm">${totalPerKm.toFixed(2)}/km</p>
+          </div>
+        </div>
+
+        {manageUrl ? (
+          <div>
+            <p className="text-forest-400 text-xs mb-0.5">Manage link</p>
+            <div className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-xl px-3 py-2">
+              <a
+                href={manageUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-white font-medium text-xs font-mono truncate flex-1 hover:text-solstice-gold transition-colors"
+              >
+                {manageUrl}
+              </a>
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard.writeText(manageUrl);
+                  setLinkCopied(true);
+                  setTimeout(() => setLinkCopied(false), 2000);
+                }}
+                className="flex-shrink-0 p-1.5 rounded-lg hover:bg-white/10 text-forest-400 hover:text-white transition-colors"
+                title="Copy management link"
+              >
+                {linkCopied ? (
+                  <Check className="w-3.5 h-3.5 text-green-400" />
+                ) : (
+                  <Copy className="w-3.5 h-3.5" />
+                )}
+              </button>
+              <a
+                href={manageUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-shrink-0 p-1.5 rounded-lg hover:bg-white/10 text-forest-400 hover:text-white transition-colors"
+                title="Open management page"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            </div>
+          </div>
+        ) : (
+          <p className="text-forest-600 text-xs">
+            No management token — registered before this feature.
+          </p>
+        )}
       </div>
     </div>
   );
@@ -669,6 +676,9 @@ export default function DashboardPage() {
     type: null,
   });
 
+  const [pledges, setPledges] = useState<PledgeSummary[]>([]);
+  const [pledgesLoaded, setPledgesLoaded] = useState(false);
+
   function markDirty(id: string) {
     dirtyRef.current = new Set(dirtyRef.current).add(id);
     setDirtyTeamIdsState(new Set(dirtyRef.current));
@@ -803,6 +813,20 @@ export default function DashboardPage() {
     }
   }, [router]);
 
+  const loadPledges = useCallback(async () => {
+    try {
+      const res = await fetch("/api/content/pledges");
+      if (res.status === 401) {
+        router.push("/admin/login");
+        return;
+      }
+      if (res.ok) setPledges(await res.json());
+      setPledgesLoaded(true);
+    } catch {
+      setPledgesLoaded(true);
+    }
+  }, [router]);
+
   useEffect(() => {
     loadTeams();
   }, [loadTeams]);
@@ -814,6 +838,10 @@ export default function DashboardPage() {
   useEffect(() => {
     if (tab === "sponsors" && !sponsorsLoaded) loadSponsors();
   }, [tab, sponsorsLoaded, loadSponsors]);
+
+  useEffect(() => {
+    if (tab === "teams" && !pledgesLoaded) loadPledges();
+  }, [tab, pledgesLoaded, loadPledges]);
 
   useEffect(() => {
     if (tab === "settings" && !eventLoaded) loadEventConfig();
@@ -1384,19 +1412,6 @@ export default function DashboardPage() {
                           </div>
                         ))}
                       </div>
-
-                      <div className="mt-3 pt-3 border-t border-white/10 flex items-center justify-between text-xs text-forest-400">
-                        <span>
-                          Pledge rate:{" "}
-                          <span className="text-forest-200">${team.pledgePerKm.toFixed(2)}/km</span>
-                        </span>
-                        <span>
-                          Est. raised:{" "}
-                          <span className="text-solstice-gold font-medium">
-                            ${((total / 1000) * team.pledgePerKm).toFixed(2)}
-                          </span>
-                        </span>
-                      </div>
                     </div>
                   );
                 })}
@@ -1453,6 +1468,7 @@ export default function DashboardPage() {
                         <TeamEditCard
                           key={team.id}
                           team={team}
+                          pledges={pledges}
                           isDirty={dirtyTeamIds.has(team.id)}
                           isSaving={savingTeamIds.has(team.id)}
                           saveStatus={teamSaveStatus[team.id] ?? null}
@@ -1483,6 +1499,7 @@ export default function DashboardPage() {
                         <TeamEditCard
                           key={team.id}
                           team={team}
+                          pledges={pledges}
                           isDirty={dirtyTeamIds.has(team.id)}
                           isSaving={savingTeamIds.has(team.id)}
                           saveStatus={teamSaveStatus[team.id] ?? null}

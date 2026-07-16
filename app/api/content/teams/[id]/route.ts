@@ -9,10 +9,8 @@ const PATCHABLE = new Set([
   "captainEmail",
   "captainPhone",
   "club",
-  "members",
   "boatM",
   "ergM",
-  "pledgePerKm",
   "notes",
   "status",
 ]);

@@ -18,11 +18,11 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { name, captain, captainEmail, members, turnstileToken } = body;
+    const { name, captain, captainEmail, turnstileToken } = body;
 
-    if (!name?.trim() || !captain?.trim() || !captainEmail?.trim() || !members) {
+    if (!name?.trim() || !captain?.trim() || !captainEmail?.trim()) {
       return NextResponse.json(
-        { error: "Missing required fields: name, captain, captainEmail, members" },
+        { error: "Missing required fields: name, captain, captainEmail" },
         { status: 400 }
       );
     }
@@ -83,8 +83,6 @@ export async function POST(request: NextRequest) {
       captainEmail: String(captainEmail).trim(),
       captainPhone: String(body.captainPhone || "").trim(),
       club: String(body.club || "").trim(),
-      members: Math.max(1, parseInt(String(members)) || 1),
-      pledgePerKm: Math.max(0, parseFloat(String(body.pledgePerKm || "0")) || 0),
       boatM: 0,
       ergM: 0,
       notes: String(body.notes || "").trim(),
@@ -97,11 +95,11 @@ export async function POST(request: NextRequest) {
     db.prepare(
       `
       INSERT INTO teams
-        (id, name, captain, captainEmail, captainPhone, club, members, boatM, ergM,
-         pledgePerKm, notes, status, registeredAt, manage_token, pledge_token)
+        (id, name, captain, captainEmail, captainPhone, club, boatM, ergM,
+         notes, status, registeredAt, manage_token, pledge_token)
       VALUES
-        (@id, @name, @captain, @captainEmail, @captainPhone, @club, @members, @boatM, @ergM,
-         @pledgePerKm, @notes, @status, @registeredAt, @manage_token, @pledge_token)
+        (@id, @name, @captain, @captainEmail, @captainPhone, @club, @boatM, @ergM,
+         @notes, @status, @registeredAt, @manage_token, @pledge_token)
     `
     ).run(newTeam);
 
