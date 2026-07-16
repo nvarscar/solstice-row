@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getDb, getTeamByPledgeToken } from "@/lib/db";
+import { getDb, getTeamByPledgeToken, getEventConfig } from "@/lib/db";
 import PledgeForm from "./PledgeForm";
 
 export const dynamic = "force-dynamic";
@@ -10,7 +10,16 @@ export default async function TeamPledgePage({ params }: { params: Promise<{ tok
   const team = getTeamByPledgeToken(db, token);
   if (!team) notFound();
 
+  const eventConfig = getEventConfig(db);
   const siteKey = process.env.TURNSTILE_SITE_KEY ?? "1x00000000000000000000AA";
 
-  return <PledgeForm token={token} teamName={team.name} siteKey={siteKey} />;
+  return (
+    <PledgeForm
+      token={token}
+      teamName={team.name}
+      eventName={eventConfig.name}
+      cause={eventConfig.cause}
+      siteKey={siteKey}
+    />
+  );
 }

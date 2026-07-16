@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useLayoutEffect } from "react";
 import Link from "next/link";
 import { Waves, Copy, Check, FileDown, HandCoins } from "lucide-react";
 import type { Team, EventConfig, TeamShiftWithSeats, Pledge } from "@/lib/db";
+import { downloadPledgePdf } from "@/lib/pledgePdf";
 import ShiftTimeline, { SHIFT_STROKE_COLORS } from "./ShiftTimeline";
 import ShiftEditor from "./ShiftEditor";
 import ShiftConnector from "./ShiftConnector";
@@ -185,6 +186,10 @@ export default function ManagePage({
     });
 
     doc.save(`${team.name.replace(/\s+/g, "-")}-schedule.pdf`);
+  }
+
+  async function downloadPledgesPDF() {
+    await downloadPledgePdf(team.name, pledges, eventConfig.name);
   }
 
   return (
@@ -444,6 +449,15 @@ export default function ManagePage({
                   ${totalPerKm.toFixed(2)} / km
                 </span>
               </span>
+              {pledges.length > 0 && (
+                <button
+                  onClick={downloadPledgesPDF}
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-white/10 hover:bg-white/20 text-forest-200 text-xs rounded-lg transition-colors"
+                >
+                  <FileDown className="w-3.5 h-3.5" />
+                  Download PDF
+                </button>
+              )}
             </div>
           </div>
           {pledges.length === 0 ? (
